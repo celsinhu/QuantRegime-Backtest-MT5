@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantRegime · Backtest MT5</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172a35;--muted:#586d78;--line:#dce3e6;--green:#007964;--red:#b84432;--navy:#102631;--blue:#4669bf}
+body{margin:0;background:#f2f5f6;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,.btn,select{appearance:none;font:inherit;background:white;border:1px solid #ced9de;border-radius:7px;color:var(--ink);font-size:13px;font-weight:600;padding:9px 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,.btn:focus-within,select:focus-visible{outline:3px solid #18ae995e;outline-offset:1px}
+button:hover,.btn:hover,select:hover{border-color:var(--green);color:var(--green)}
+.primary{color:white;background:#006d60;border-color:#006d60}
+.primary:hover{color:white;background:#00584d}
+button[disabled]{cursor:default;opacity:.48}
+input[type=file]{width:1px;height:1px;position:absolute;opacity:0}
+select{padding-right:31px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23445d68' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 11px center/10px auto}
+header{background:var(--navy);color:white}
+.wrap{max-width:1350px;margin:auto;padding:0 4%}
+header .wrap,.flex,.links,.brand,.actions,.filters,.toggle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap,.flex{justify-content:space-between}
+header .wrap{padding-top:15px;padding-bottom:15px}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.5px}
+.brand small{font-weight:500;font-size:12px;border-left:1px solid #59717a;padding-left:12px;letter-spacing:1px;color:#b3ccd3}
+.links{font-size:12px;color:#bbd5db}
+.links span{display:flex;align-items:center;gap:7px}
+.links span:before{content:"";border-radius:50%;width:7px;height:7px;background:#57ddbf}
+header button{background:transparent;color:white;border-color:#45606b;font-size:12px;padding:6px 11px}
+header button:hover{color:#6ce0c9;border-color:#6ce0c9}
+.intro{margin:26px 0 18px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,31px);letter-spacing:-1px;line-height:1.2}
+h2{font-size:16px;letter-spacing:-.32px}
+.sub,footer,small{color:var(--muted);font-size:12px}
+.intro p{color:var(--muted);margin-top:6px;font-size:13px}
+.actions,.filters,.toggle{gap:8px}
+.badge{font-size:11px;color:#855005;background:#fff2d7;padding:5px 9px;border-radius:6px;letter-spacing:.65px;font-weight:700}
+.bar{margin-bottom:14px}
+.filters select,.small{padding-top:7px;padding-bottom:7px;font-size:12px}
+#info{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#info span:not(.badge){color:var(--muted);font-weight:500}
+.cards,.amplitudes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.card,.panel,details{background:white;border:1px solid var(--line);border-radius:12px;min-width:0;box-shadow:0 1px 2px #10263104}
+.card{padding:16px 18px}
+.card>span{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.card b{display:block;font-weight:640;letter-spacing:-.85px;font-size:clamp(23px,2.1vw,29px);margin:4px 0 2px;overflow-wrap:anywhere}
+.up{color:var(--green)}.down{color:var(--red)}
+.panel{padding:18px 20px;margin-bottom:14px}
+.main{display:grid;grid-template-columns:1.9fr 1fr;gap:14px}
+.toggle{border-radius:7px;background:#eef2f4;padding:3px;gap:2px}
+.toggle button{border:0;background:transparent;padding:5px 10px;color:var(--muted);font-size:12px}
+.toggle .active{background:white;color:var(--ink);box-shadow:0 1px 3px #1233}
+#plot{position:relative;height:254px;margin-top:10px}
+#plot svg{display:block;width:100%;height:100%;overflow:visible}
+#tip{position:absolute;pointer-events:none;top:7px;background:var(--navy);color:white;padding:7px 10px;border-radius:5px;font-size:12px;white-space:pre}
+#legend{display:flex;gap:16px;flex-wrap:wrap;min-height:20px;margin-top:9px}
+#legend span{display:flex;align-items:center;gap:6px}
+#legend span:before{content:"";display:inline-block;width:15px;height:3px;background:var(--green);border-radius:1px}
+#legend span+span:before{background:var(--blue)}
+#bins{max-height:265px;overflow:auto;margin-top:14px}
+.bin{display:grid;grid-template-columns:54px minmax(45px,1fr) 82px 50px;gap:8px;align-items:center;font-size:12px;min-height:34px}
+.bin span,.bin b{text-align:right}
+.bin i{height:9px;background:#f1f4f5;border-radius:2px;position:relative}
+.bin i:before{content:"";position:absolute;left:50%;top:-4px;height:17px;border-right:1px solid #b4c2c8}
+.bin em{position:absolute;height:100%;border-radius:2px}
+.bin:first-child{font-size:11px;color:var(--muted);min-height:26px;border-bottom:1px solid var(--line)}
+.note{padding:12px 15px;font-size:13px;margin-bottom:12px;background:#ffeed9;color:#764011;border-radius:8px}
+#error{background:#ffe6e0;color:#912a1c}
+#checks{margin:0 0 16px;line-height:1.7}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap;margin-top:10px}
+th,td{padding:10px 12px;border-bottom:1px solid #e7edef}
+th{font-weight:600;color:var(--muted);font-size:12px;background:#f6f9fa}
+tr:last-child td{border-bottom:0}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(2),th:nth-child(2){text-align:left}
+#logs td:nth-child(3),#logs th:nth-child(3){text-align:left}
+#logs tr:hover{background:#f6f9fa}
+#pager{border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+details{padding:14px 18px;margin-bottom:16px}
+summary{font-weight:600;cursor:pointer}
+details p{margin:8px 0;max-width:90ch}
+footer{display:flex;justify-content:space-between;margin:0 auto 28px;flex-wrap:wrap;gap:8px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.main{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding:0 3%}}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card:first-child{grid-column:1/3}.card{padding:12px}.panel{padding:14px 12px}.links span,.brand small{display:none}.intro{margin-top:20px}.filters{gap:5px}select{max-width:148px;padding-left:8px}.bin{grid-template-columns:49px 1fr 77px 44px;gap:5px}#plot{height:222px}.actions{gap:6px}.actions>*{font-size:12px;padding:9px 10px}}
+@media print{.actions,.filters,.links,details,#pager,#download,#reset,.toggle{display:none}.main{display:block}.panel{break-inside:avoid}.wrap{max-width:none;padding:0}.cards{grid-template-columns:repeat(5,1fr)}.card{padding:8px}.card b{font-size:19px}.scroll{overflow:visible}table{font-size:10px}th,td{padding:6px}body{background:white}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 22V11l11-6 11 6v11l-11 6-11-6Z" stroke="#63e9c8" stroke-width="3"/><path d="M9 18l5-5 5 5 4-5m-4 9 10 6" stroke="#fff" stroke-width="2.5"/></svg>QuantRegime <small>MT5 / 1.0</small></div>
+<div class="links"><span>Processamento local</span><button id="reset">Restaurar exemplo</button></div>
+</div></header>
+<main class="wrap">
+<div class="intro flex"><div><h1>Análise de backtest</h1><p>Importe o CSV do QuantRegime ou o relatório detalhado do MT5 em HTML.</p></div>
+<div class="actions">
+<label class="btn primary"><span aria-hidden="true">↑</span> Abrir teste A<input id="loadA" type="file" accept=".csv,.html,.htm"></label>
+<label class="btn"><span aria-hidden="true">+</span> Comparar com B<input id="loadB" type="file" accept=".csv,.html,.htm"></label>
+</div></div>
+<noscript>Abra este arquivo no Chrome, Edge ou Firefox com JavaScript habilitado.</noscript>
+<div id="error" class="note" role="alert" hidden></div>
+<div id="warning" class="note" role="status" hidden></div>
+<div class="bar flex"><div id="info"></div><div class="filters">
+<select id="symbol" aria-label="Ativo"></select>
+<select id="side" aria-label="Direção"><option value="">Compra e venda</option><option value="BUY">Só compras</option><option value="SELL">Só vendas</option></select>
+<select id="month" aria-label="Mês de saída"></select></div></div>
+<div id="cards" class="cards"></div>
+<section id="comparison" class="panel" hidden><div class="flex"><h2>Comparação dos testes</h2><button class="small" id="remove">Remover B</button></div>
+<div class="scroll"><table><thead><tr><th>Teste</th><th>Período das saídas</th><th>Inicial</th><th>Operações</th><th>Acerto</th><th>Resultado</th><th>Retorno</th><th>Fator de lucro</th><th>DD máx.</th></tr></thead><tbody id="runs"></tbody></table></div></section>
+<div class="main">
+<section class="panel"><div class="flex"><h2 id="chartName">Saldo por operação</h2><div class="toggle"><button class="active" id="bal">Saldo</button><button id="drop">Drawdown</button></div></div>
+<div id="plot"><svg id="chart" role="img" aria-label="Saldo após cada posição encerrada"></svg><div id="tip" hidden></div></div>
+<div class="sub" id="legend"></div></section>
+<section class="panel"><div class="flex"><h2>Resultado de A</h2>
+<select id="group" aria-label="Agrupar resultados"><option value="month">Por mês</option><option value="day">Dia da semana</option><option value="hour">Hora de entrada</option><option value="side">Direção</option></select></div>
+<div id="bins"></div><p id="basis" class="sub"></p></section>
+</div>
+<div id="checks" class="sub"></div>
+<section class="panel"><div class="flex"><div><h2>Operações de A</h2><div class="sub">Ordem de encerramento · horários do servidor</div></div>
+<button id="download" class="small">↓ Salvar operações em CSV</button></div>
+<div class="scroll"><table id="logs"><thead><tr><th>#</th><th>Entrada</th><th>Saída</th><th>Ativo</th><th>Lado</th><th>Lotes</th><th>Preço inicial</th><th>Preço final</th><th>Motivo</th><th>Custos</th><th>Líquido</th></tr></thead><tbody id="trades"></tbody></table></div>
+<div id="pager" class="flex"><span class="sub" id="page"></span><div class="actions"><button id="prev">Anterior</button><button id="next">Próxima</button></div></div></section>
+<details><summary>Como importar e interpretar os dados</summary>
+<p>Abra o CSV criado pelo robô de demonstração no Testador de Estratégias. Como alternativa, salve o relatório detalhado do teste em HTML. O leitor aceita tabelas de negócios padrão em português, inglês ou japonês, com uma posição aberta de cada vez por ativo. Para entradas sobrepostas, use o CSV QRBT1.</p>
+<p>Uma operação abrange todas as execuções até o fechamento da posição. O resultado inclui comissão, swap e taxas das duas pontas. O spread já está nos preços de execução. A taxa de acerto inclui operações zeradas no total. O fator de lucro divide ganhos líquidos pela soma absoluta das perdas líquidas.</p>
+<p>O drawdown do gráfico mede a queda desde o maior saldo após os fechamentos, incluindo o depósito inicial. As maiores quedas monetária e percentual podem ocorrer em datas diferentes. O DD de patrimônio do MT5 inclui oscilações com posições em aberto e só é exibido para o teste completo quando informado no CSV.</p>
+<p>Os filtros recalculam a curva a partir do depósito inicial. A comparação usa a ordem dos fechamentos, não o calendário. Em relatórios HTML, u.m. indica a moeda da conta. Compare apenas testes na mesma moeda. O arquivo de operações baixado é um resumo e não pode ser reimportado como QRBT1.</p>
+<p>Nenhum arquivo é enviado pelo painel. Mantenha relatórios, resultados e parâmetros privados fora do repositório. Recarregue a página para apagar a sessão.</p></details>
+<footer><span>QuantRegime Backtest · MIT</span><span>Exemplos sintéticos servem apenas para testar o painel.</span></footer>
+</main>
+<script>
+<!--AUDIT-->
+</script>
+<script id="synthetic" type="text/plain"><!--DEMO--></script>
+<script>
+<!--VIEW-->
+</script>
+</body></html>

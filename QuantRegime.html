@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuantRegime · Backtest MT5</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#172a35;--muted:#586d78;--line:#dce3e6;--green:#007964;--red:#b84432;--navy:#102631;--blue:#4669bf}
+body{margin:0;background:#f2f5f6;color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+button,.btn,select{appearance:none;font:inherit;background:white;border:1px solid #ced9de;border-radius:7px;color:var(--ink);font-size:13px;font-weight:600;padding:9px 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:focus-visible,.btn:focus-within,select:focus-visible{outline:3px solid #18ae995e;outline-offset:1px}
+button:hover,.btn:hover,select:hover{border-color:var(--green);color:var(--green)}
+.primary{color:white;background:#006d60;border-color:#006d60}
+.primary:hover{color:white;background:#00584d}
+button[disabled]{cursor:default;opacity:.48}
+input[type=file]{width:1px;height:1px;position:absolute;opacity:0}
+select{padding-right:31px;background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23445d68' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 11px center/10px auto}
+header{background:var(--navy);color:white}
+.wrap{max-width:1350px;margin:auto;padding:0 4%}
+header .wrap,.flex,.links,.brand,.actions,.filters,.toggle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header .wrap,.flex{justify-content:space-between}
+header .wrap{padding-top:15px;padding-bottom:15px}
+.brand{font-size:19px;font-weight:700;letter-spacing:-.5px}
+.brand small{font-weight:500;font-size:12px;border-left:1px solid #59717a;padding-left:12px;letter-spacing:1px;color:#b3ccd3}
+.links{font-size:12px;color:#bbd5db}
+.links span{display:flex;align-items:center;gap:7px}
+.links span:before{content:"";border-radius:50%;width:7px;height:7px;background:#57ddbf}
+header button{background:transparent;color:white;border-color:#45606b;font-size:12px;padding:6px 11px}
+header button:hover{color:#6ce0c9;border-color:#6ce0c9}
+.intro{margin:26px 0 18px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,3vw,31px);letter-spacing:-1px;line-height:1.2}
+h2{font-size:16px;letter-spacing:-.32px}
+.sub,footer,small{color:var(--muted);font-size:12px}
+.intro p{color:var(--muted);margin-top:6px;font-size:13px}
+.actions,.filters,.toggle{gap:8px}
+.badge{font-size:11px;color:#855005;background:#fff2d7;padding:5px 9px;border-radius:6px;letter-spacing:.65px;font-weight:700}
+.bar{margin-bottom:14px}
+.filters select,.small{padding-top:7px;padding-bottom:7px;font-size:12px}
+#info{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#info span:not(.badge){color:var(--muted);font-weight:500}
+.cards,.amplitudes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.card,.panel,details{background:white;border:1px solid var(--line);border-radius:12px;min-width:0;box-shadow:0 1px 2px #10263104}
+.card{padding:16px 18px}
+.card>span{display:block;color:var(--muted);font-weight:600;font-size:12px}
+.card b{display:block;font-weight:640;letter-spacing:-.85px;font-size:clamp(23px,2.1vw,29px);margin:4px 0 2px;overflow-wrap:anywhere}
+.up{color:var(--green)}.down{color:var(--red)}
+.panel{padding:18px 20px;margin-bottom:14px}
+.main{display:grid;grid-template-columns:1.9fr 1fr;gap:14px}
+.toggle{border-radius:7px;background:#eef2f4;padding:3px;gap:2px}
+.toggle button{border:0;background:transparent;padding:5px 10px;color:var(--muted);font-size:12px}
+.toggle .active{background:white;color:var(--ink);box-shadow:0 1px 3px #1233}
+#plot{position:relative;height:254px;margin-top:10px}
+#plot svg{display:block;width:100%;height:100%;overflow:visible}
+#tip{position:absolute;pointer-events:none;top:7px;background:var(--navy);color:white;padding:7px 10px;border-radius:5px;font-size:12px;white-space:pre}
+#legend{display:flex;gap:16px;flex-wrap:wrap;min-height:20px;margin-top:9px}
+#legend span{display:flex;align-items:center;gap:6px}
+#legend span:before{content:"";display:inline-block;width:15px;height:3px;background:var(--green);border-radius:1px}
+#legend span+span:before{background:var(--blue)}
+#bins{max-height:265px;overflow:auto;margin-top:14px}
+.bin{display:grid;grid-template-columns:54px minmax(45px,1fr) 82px 50px;gap:8px;align-items:center;font-size:12px;min-height:34px}
+.bin span,.bin b{text-align:right}
+.bin i{height:9px;background:#f1f4f5;border-radius:2px;position:relative}
+.bin i:before{content:"";position:absolute;left:50%;top:-4px;height:17px;border-right:1px solid #b4c2c8}
+.bin em{position:absolute;height:100%;border-radius:2px}
+.bin:first-child{font-size:11px;color:var(--muted);min-height:26px;border-bottom:1px solid var(--line)}
+.note{padding:12px 15px;font-size:13px;margin-bottom:12px;background:#ffeed9;color:#764011;border-radius:8px}
+#error{background:#ffe6e0;color:#912a1c}
+#checks{margin:0 0 16px;line-height:1.7}
+.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;white-space:nowrap;margin-top:10px}
+th,td{padding:10px 12px;border-bottom:1px solid #e7edef}
+th{font-weight:600;color:var(--muted);font-size:12px;background:#f6f9fa}
+tr:last-child td{border-bottom:0}
+td:first-child,th:first-child{text-align:left}
+td:nth-child(2),th:nth-child(2){text-align:left}
+#logs td:nth-child(3),#logs th:nth-child(3){text-align:left}
+#logs tr:hover{background:#f6f9fa}
+#pager{border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+details{padding:14px 18px;margin-bottom:16px}
+summary{font-weight:600;cursor:pointer}
+details p{margin:8px 0;max-width:90ch}
+footer{display:flex;justify-content:space-between;margin:0 auto 28px;flex-wrap:wrap;gap:8px}
+[hidden]{display:none!important}
+@media(max-width:1000px){.main{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding:0 3%}}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card:first-child{grid-column:1/3}.card{padding:12px}.panel{padding:14px 12px}.links span,.brand small{display:none}.intro{margin-top:20px}.filters{gap:5px}select{max-width:148px;padding-left:8px}.bin{grid-template-columns:49px 1fr 77px 44px;gap:5px}#plot{height:222px}.actions{gap:6px}.actions>*{font-size:12px;padding:9px 10px}}
+@media print{.actions,.filters,.links,details,#pager,#download,#reset,.toggle{display:none}.main{display:block}.panel{break-inside:avoid}.wrap{max-width:none;padding:0}.cards{grid-template-columns:repeat(5,1fr)}.card{padding:8px}.card b{font-size:19px}.scroll{overflow:visible}table{font-size:10px}th,td{padding:6px}body{background:white}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 22V11l11-6 11 6v11l-11 6-11-6Z" stroke="#63e9c8" stroke-width="3"/><path d="M9 18l5-5 5 5 4-5m-4 9 10 6" stroke="#fff" stroke-width="2.5"/></svg>QuantRegime <small>MT5 / 1.0</small></div>
+<div class="links"><span>Processamento local</span><button id="reset">Restaurar exemplo</button></div>
+</div></header>
+<main class="wrap">
+<div class="intro flex"><div><h1>Análise de backtest</h1><p>Importe o CSV do QuantRegime ou o relatório detalhado do MT5 em HTML.</p></div>
+<div class="actions">
+<label class="btn primary"><span aria-hidden="true">↑</span> Abrir teste A<input id="loadA" type="file" accept=".csv,.html,.htm"></label>
+<label class="btn"><span aria-hidden="true">+</span> Comparar com B<input id="loadB" type="file" accept=".csv,.html,.htm"></label>
+</div></div>
+<noscript>Abra este arquivo no Chrome, Edge ou Firefox com JavaScript habilitado.</noscript>
+<div id="error" class="note" role="alert" hidden></div>
+<div id="warning" class="note" role="status" hidden></div>
+<div class="bar flex"><div id="info"></div><div class="filters">
+<select id="symbol" aria-label="Ativo"></select>
+<select id="side" aria-label="Direção"><option value="">Compra e venda</option><option value="BUY">Só compras</option><option value="SELL">Só vendas</option></select>
+<select id="month" aria-label="Mês de saída"></select></div></div>
+<div id="cards" class="cards"></div>
+<section id="comparison" class="panel" hidden><div class="flex"><h2>Comparação dos testes</h2><button class="small" id="remove">Remover B</button></div>
+<div class="scroll"><table><thead><tr><th>Teste</th><th>Período das saídas</th><th>Inicial</th><th>Operações</th><th>Acerto</th><th>Resultado</th><th>Retorno</th><th>Fator de lucro</th><th>DD máx.</th></tr></thead><tbody id="runs"></tbody></table></div></section>
+<div class="main">
+<section class="panel"><div class="flex"><h2 id="chartName">Saldo por operação</h2><div class="toggle"><button class="active" id="bal">Saldo</button><button id="drop">Drawdown</button></div></div>
+<div id="plot"><svg id="chart" role="img" aria-label="Saldo após cada posição encerrada"></svg><div id="tip" hidden></div></div>
+<div class="sub" id="legend"></div></section>
+<section class="panel"><div class="flex"><h2>Resultado de A</h2>
+<select id="group" aria-label="Agrupar resultados"><option value="month">Por mês</option><option value="day">Dia da semana</option><option value="hour">Hora de entrada</option><option value="side">Direção</option></select></div>
+<div id="bins"></div><p id="basis" class="sub"></p></section>
+</div>
+<div id="checks" class="sub"></div>
+<section class="panel"><div class="flex"><div><h2>Operações de A</h2><div class="sub">Ordem de encerramento · horários do servidor</div></div>
+<button id="download" class="small">↓ Salvar operações em CSV</button></div>
+<div class="scroll"><table id="logs"><thead><tr><th>#</th><th>Entrada</th><th>Saída</th><th>Ativo</th><th>Lado</th><th>Lotes</th><th>Preço inicial</th><th>Preço final</th><th>Motivo</th><th>Custos</th><th>Líquido</th></tr></thead><tbody id="trades"></tbody></table></div>
+<div id="pager" class="flex"><span class="sub" id="page"></span><div class="actions"><button id="prev">Anterior</button><button id="next">Próxima</button></div></div></section>
+<details><summary>Como importar e interpretar os dados</summary>
+<p>Abra o CSV criado pelo robô de demonstração no Testador de Estratégias. Como alternativa, salve o relatório detalhado do teste em HTML. O leitor aceita tabelas de negócios padrão em português, inglês ou japonês, com uma posição aberta de cada vez por ativo. Para entradas sobrepostas, use o CSV QRBT1.</p>
+<p>Uma operação abrange todas as execuções até o fechamento da posição. O resultado inclui comissão, swap e taxas das duas pontas. O spread já está nos preços de execução. A taxa de acerto inclui operações zeradas no total. O fator de lucro divide ganhos líquidos pela soma absoluta das perdas líquidas.</p>
+<p>O drawdown do gráfico mede a queda desde o maior saldo após os fechamentos, incluindo o depósito inicial. As maiores quedas monetária e percentual podem ocorrer em datas diferentes. O DD de patrimônio do MT5 inclui oscilações com posições em aberto e só é exibido para o teste completo quando informado no CSV.</p>
+<p>Os filtros recalculam a curva a partir do depósito inicial. A comparação usa a ordem dos fechamentos, não o calendário. Em relatórios HTML, u.m. indica a moeda da conta. Compare apenas testes na mesma moeda. O arquivo de operações baixado é um resumo e não pode ser reimportado como QRBT1.</p>
+<p>Nenhum arquivo é enviado pelo painel. Mantenha relatórios, resultados e parâmetros privados fora do repositório. Recarregue a página para apagar a sessão.</p></details>
+<footer><span>QuantRegime Backtest · MIT</span><span>Exemplos sintéticos servem apenas para testar o painel.</span></footer>
+</main>
+<script>
+// SPDX-License-Identifier: MIT
+// Plain JavaScript. No network, browser storage or dependencies.
+const QR = (() => {
+  'use strict';
+  const header = 'time;position;symbol;side;entry;volume;price;profit;commission;swap;fee;reason';
+  const check = (ok, msg) => { if (!ok) throw new Error(msg); };
+  const money = x => Math.round(x * 1e8) / 1e8 || 0;
+  function num(s) {
+    const clean = String(s).trim().replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
+    check(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(clean) && Number.isFinite(+clean),
+      'Valor numérico ausente ou ambíguo.');
+    return +clean;
+  }
+  function stamp(s) {
+    const m = /^(\d{4})[.-](\d\d)[.-](\d\d) (\d\d):(\d\d):(\d\d)$/.exec(s);
+    check(m, 'Horário inválido. Use AAAA.MM.DD HH:MM:SS.');
+    const iso = m[1]+'-'+m[2]+'-'+m[3]+'T'+m[4]+':'+m[5]+':'+m[6];
+    const d = Date.parse(iso+'Z'); // Preserve broker wall time, no timezone conversion.
+    check(Number.isFinite(d) && new Date(d).toISOString().slice(0,19)===iso,'Data inválida.');
+    return iso.replace('T',' ');
+  }
+  function label(s) {
+    check(typeof s==='string' && /^[a-zA-Z0-9._#][a-zA-Z0-9._#+-]{0,63}$/.test(s),
+      'Identificador inválido ou símbolo incompatível.');
+    return s;
+  }
+  function deal(fields) {
+    check(fields.length===12, 'Linha incompleta. São necessárias 12 colunas.');
+    const [date,id,symbol,side,entry,v,p,g,c,s,f,reason] = fields;
+    check(/^[1-9]\d*$/.test(id),'Identificador de posição inválido.');
+    check(['IN','OUT'].includes(entry) && ['BUY','SELL'].includes(side),
+      'Tipo ou direção da execução incompatível.');
+    check(['SL','TP','SO','EA','OTHER'].includes(reason),'Motivo de saída inválido.');
+    const volume=num(v), price=num(p);
+    check(volume>0 && price>0,'Volume ou preço inválido.');
+    return {time:stamp(date), id,symbol:label(symbol),side,entry,volume,price,
+      gross:num(g),commission:num(c),swap:num(s),fee:num(f),reason};
+  }
+  // One round trip = first fill to complete flat by position ID. Netting
+  // reversals in a single fill are rejected rather than allocating costs by guess.
+  function pair(fills) {
+    const open=new Map(), trades=[];
+    let last='';
+    for (const d of fills) {
+      check(d.time>=last,'Execuções fora da ordem cronológica.');
+      last=d.time;
+      let a=open.get(d.id);
+      if (!a) {
+        check(d.entry==='IN','Saída sem entrada. Confira o período do relatório.');
+        a={start:d.time, symbol:d.symbol,side:d.side,volume:0,closed:0,
+           entryValue:0,exitValue:0,gross:0,commission:0,swap:0,fee:0};
+        open.set(d.id,a);
+      }
+      check(a.symbol===d.symbol && (d.entry==='IN')===(a.side===d.side),
+        'Execuções inconsistentes para a mesma posição.');
+      for (const k of ['gross','commission','swap','fee']) a[k]=money(a[k]+d[k]);
+      if (d.entry==='IN') {
+        a.volume=money(a.volume+d.volume);
+        a.entryValue+=d.volume*d.price;
+      } else {
+        a.closed=money(a.closed+d.volume);
+        a.exitValue+=d.volume*d.price;
+        check(a.closed<=a.volume,'Volume de saída acima do volume aberto.');
+        if (a.closed===a.volume) {
+          const costs=money(a.commission+a.swap+a.fee);
+          trades.push({start:a.start,end:d.time,symbol:a.symbol,side:a.side,
+            volume:a.volume,open:money(a.entryValue/a.volume),close:money(a.exitValue/a.volume),
+            reason:d.reason,gross:a.gross,costs,net:money(a.gross+costs),
+            commission:a.commission,swap:a.swap,fee:a.fee});
+          open.delete(d.id);
+        }
+      }
+    }
+    check(!open.size,'Há posições em aberto. Use um teste completo, com todas as saídas.');
+    return trades;
+  }
+  function dataset(meta,fills) {
+    check(meta.start>0 && (meta.dd===null||meta.dd>=0),'Depósito ou drawdown inválido.');
+    const trades=pair(fills);
+    const diff=money(trades.reduce((v,t)=>v+t.net,0)-meta.net);
+    return {...meta,trades,diff};
+  }
+  function csv(raw) {
+    const lines=raw.trim().split(/\r?\n/);
+    const m=lines.shift().split(';');
+    check(m.length===6 && m[0]==='QRBT1' && lines.shift()===header,
+      'Use um CSV QRBT1 do testador ou um relatório detalhado do MT5 em HTML.');
+    check(lines.pop()==='END;'+(lines.length), 'CSV incompleto. Confira a última linha e a contagem de execuções.');
+    return dataset({format:'QRBT1',ccy:label(m[1]),start:num(m[2]),net:num(m[3]),
+      dd:m[4]==='NA'?null:num(m[4]),period:label(m[5]).replace(/^PERIOD_/,'')},
+      lines.map((line,i)=>{
+        try { return deal(line.split(';')); }
+        catch(e) { throw new Error('Linha '+(i+3)+' · '+e.message); }
+      }));
+  }
+  // Read table text only. Never insert the report, scripts, links, or images into the DOM.
+  function cells(row) {
+    return row.split(/<t[dh]\b[^>]*>/i).slice(1).map(c=>c.split(/<\/t[dh]>/i)[0]
+      .replace(/<[^>]*>/g,'').replace(/&(?:nbsp|#160|#xA0);/ig,' ').trim());
+  }
+  function key(x) {
+    return x.normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC').toLowerCase()
+      .replace(/[\s.:・]/g,'');
+  }
+  function html(raw) {
+    // MT5 Strategy Tester, detailed Deals table. The Order column is *not* a
+    // position ID. In this format only one open position per symbol is unambiguous.
+    const fills=[], active=new Map();
+    let cols=null, start=null, balance=null, counter=0;
+    check(/<\/html\s*>/i.test(raw),'Relatório HTML incompleto.');
+    const amount = x=>x==='' ? '0' : x;
+    for (const fragment of raw.split(/<tr\b[^>]*>/i).slice(1)) {
+      const row=cells(fragment.split(/<\/tr\s*>/i)[0]);
+      if (!cols) {
+        if (row.length<11) continue;
+        const h=row.map(key);
+        const find=(...words)=>h.findIndex(v=>words.includes(v));
+        const bal=find('balance','saldo','残高');
+        const profit=find('profit','lucro','lucro/prejuizo','損益','利益');
+        const swap=find('swap','スワップ','スワップポイント');
+        const comm=find('commission','comissao','手数料');
+        const fee=find('fee','taxa','料金');
+        if (bal>0 && profit>0 && swap>0 && comm>0 &&
+            ['time','horario','hora','tempo','data/hora','時間','時刻','日時'].includes(h[0]) &&
+            ['symbol','simbolo','ativo','銘柄','通貨ペア','シンボル'].includes(h[2]))
+          cols={bal,profit,swap,comm,fee};
+        continue;
+      }
+      if (!/^\d{4}[.-]\d\d[.-]\d\d/.test(row[0]||'')) continue;
+      check(row.length>cols.bal,'Linha incompleta na tabela de negócios.');
+      const type=key(row[3]), dir=key(row[4]);
+      if (['balance','saldo','入金','残高'].includes(type)) {
+        check(start===null && !fills.length,'Depósitos extras e retiradas não são suportados.');
+        start=num(row[cols.bal]); balance=start; continue;
+      }
+      check(start!==null,'Depósito inicial ausente na tabela de negócios.');
+      const side=({buy:'BUY',compra:'BUY',sell:'SELL',venda:'SELL','買い':'BUY','売り':'SELL','買':'BUY','売':'SELL'})[type];
+      const leg=({in:'IN',entrada:'IN',out:'OUT',saida:'OUT','新規':'IN','決済':'OUT'})[dir];
+      check(side && leg,'Tipo de negócio incompatível. Prefira exportar o CSV QRBT1.');
+      const symbol=label(row[2]);
+      if (leg==='IN') {
+        check(!active.has(symbol),'Entradas simultâneas no mesmo ativo. Use QRBT1 para preservar o ID de posição.');
+        active.set(symbol,{id:String(++counter),volume:num(row[5])});
+      }
+      const a=active.get(symbol);
+      check(a,'O relatório contém uma saída sem entrada.');
+      if (leg==='OUT') {
+        a.volume=money(a.volume-num(row[5]));
+        if (a.volume===0) active.delete(symbol);
+      }
+      const note=(row[cols.bal+1]||'').match(/^(sl|tp|so)(?:\s|$)/i);
+      fills.push(deal([row[0],a.id,symbol,side,leg,row[5],row[6],amount(row[cols.profit]),
+        amount(row[cols.comm]),amount(row[cols.swap]),cols.fee<0?'0':amount(row[cols.fee]),
+        note ? note[1].toUpperCase() : 'OTHER']));
+      balance=num(row[cols.bal]);
+    }
+    check(cols && start!==null,'Tabela de negócios não reconhecida. Use o relatório detalhado do testador.');
+    return dataset({format:'MT5 HTML',ccy:'u.m.',start,net:money(balance-start),dd:null,period:''},fills);
+  }
+  function parse(raw) {
+    const text=raw.replace(/^\uFEFF/,'').trim();
+    return text.startsWith('<') ? html(text) : csv(text);
+  }
+  function decode(input) {
+    const bytes=new Uint8Array(input);
+    const encoding=bytes[0]===0xfe && bytes[1]===0xff ? 'utf-16be' :
+      (bytes[0]===0xff && bytes[1]===0xfe || bytes[1]===0) ? 'utf-16le' : 'utf-8';
+    return new TextDecoder(encoding,{fatal:true}).decode(bytes);
+  }
+  function stats(rows,start) {
+    let pos=0,neg=0,wins=0,loss=0,costs=0,run=0,streak=0,peak=start,dd=0,ddPct=0;
+    const curve=[start],drops=[0];
+    for(const r of rows) {
+      if(r.net>0){ pos+=r.net; wins++; }
+      if(r.net<0){ neg-=r.net; loss++; }
+      run=r.net<0 ? run+1 : 0;
+      streak=Math.max(streak,run);
+      costs+=r.costs;
+      const bal=money(start+pos-neg);
+      peak=Math.max(peak,bal);
+      const dip=money(peak-bal);
+      dd=Math.max(dd,dip);
+      if(peak>0) ddPct=Math.max(ddPct,100*dip/peak);
+      curve.push(bal);drops.push(-dip);
+    }
+    const n=rows.length,net=money(pos-neg);
+    return {n,wins,loss,flat:n-wins-loss,net,costs:money(costs),dd,ddPct,streak,curve,drops,
+      pf:neg>0 ? pos/neg : pos>0 ? Infinity : null,win:n?100*wins/n:null,
+      mean:n?net/n:null,ret:start>0?net*100/start:null};
+  }
+  function filter(rows,side,month,symbol) {
+    return rows.filter(t=>(!side || t.side===side) && (!month || t.end.slice(0,7)===month)
+      && (!symbol || t.symbol===symbol));
+  }
+  function groups(rows,mode) {
+    const bins=new Map();
+    for(const t of rows){
+      const k=mode==='month'? t.end.slice(0,7) : mode==='hour'?t.start.slice(11,13)+'h' :
+        mode==='day'?String(new Date(t.start.slice(0,10)+'T00:00:00Z').getUTCDay()) : t.side;
+      if(!bins.has(k)) bins.set(k,[]);
+      bins.get(k).push(t);
+    }
+    return Array.from(bins.keys()).sort().map(k=>({key:k,...stats(bins.get(k),0)}));
+  }
+  function exportTrades(rows){
+    const names=['start','end','symbol','side','volume','open','close','reason','gross','commission','swap','fee','costs','net'];
+    return [names.join(';'), ...rows.map(r=>names.map(k=>r[k]).join(';'))].join('\r\n')+'\r\n';
+  }
+  return {parse,decode,stats,filter,groups,exportTrades,header};
+})();
+if (typeof module!=='undefined' && module.exports) module.exports=QR;
+
+</script>
+<script id="synthetic" type="text/plain">QRBT1;USD;10000;1344.40;NA;PERIOD_M5
+time;position;symbol;side;entry;volume;price;profit;commission;swap;fee;reason
+2025.01.06 15:30:00;1;DEMO;SELL;IN;0.1;2259.66;0;-0.35;0;0;EA
+2025.01.06 17:50:00;1;DEMO;BUY;OUT;0.1;2268.19;-85.30;-0.35;0;0;SL
+2025.01.07 17:10:00;2;DEMO;BUY;IN;0.1;2275.50;0;-0.35;0;0;EA
+2025.01.07 19:20:00;2;DEMO;SELL;OUT;0.1;2280.71;52.10;-0.35;0;0;TP
+2025.01.08 10:10:00;3;DEMO;SELL;IN;0.1;2265.85;0;-0.35;0;0;EA
+2025.01.08 11:35:00;3;DEMO;BUY;OUT;0.1;2253.67;121.80;-0.35;0;0;TP
+2025.01.09 15:45:00;4;DEMO;SELL;IN;0.1;2256.85;0;-0.35;0;0;EA
+2025.01.09 17:35:00;4;DEMO;BUY;OUT;0.1;2261.85;-50.00;-0.35;0;0;SL
+2025.01.10 14:10:00;5;DEMO;BUY;IN;0.1;2292.61;0;-0.35;0;0;EA
+2025.01.10 15:00:00;5;DEMO;SELL;OUT;0.1;2303.62;110.10;-0.35;0;0;TP
+2025.01.13 16:00:00;6;DEMO;BUY;IN;0.1;2309.21;0;-0.35;0;0;EA
+2025.01.13 18:25:00;6;DEMO;SELL;OUT;0.1;2318.04;88.30;-0.35;0;0;TP
+2025.01.14 17:25:00;7;DEMO;SELL;IN;0.1;2292.27;0;-0.35;0;0;EA
+2025.01.14 17:50:00;7;DEMO;BUY;OUT;0.1;2298.06;-57.90;-0.35;0;0;SL
+2025.01.15 11:05:00;8;DEMO;SELL;IN;0.1;2292.08;0;-0.35;0;0;EA
+2025.01.15 13:25:00;8;DEMO;BUY;OUT;0.1;2284.80;72.80;-0.35;0;0;TP
+2025.01.16 16:35:00;9;DEMO;SELL;IN;0.1;2299.04;0;-0.35;0;0;EA
+2025.01.16 17:25:00;9;DEMO;BUY;OUT;0.1;2307.77;-87.30;-0.35;0;0;SL
+2025.01.17 12:25:00;10;DEMO;BUY;IN;0.1;2288.96;0;-0.35;0;0;EA
+2025.01.17 13:55:00;10;DEMO;SELL;OUT;0.1;2284.99;-39.70;-0.35;0;0;SL
+2025.01.20 07:35:00;11;DEMO;BUY;IN;0.1;2287.28;0;-0.35;0;0;EA
+2025.01.20 08:00:00;11;DEMO;SELL;OUT;0.1;2280.98;-63.00;-0.35;0;0;SL
+2025.01.21 15:45:00;12;DEMO;SELL;IN;0.1;2253.50;0;-0.35;0;0;EA
+2025.01.21 17:05:00;12;DEMO;BUY;OUT;0.1;2262.27;-87.70;-0.35;0;0;SL
+2025.01.22 15:45:00;13;DEMO;BUY;IN;0.1;2287.50;0;-0.35;0;0;EA
+2025.01.22 17:10:00;13;DEMO;SELL;OUT;0.1;2296.82;93.20;-0.35;0;0;TP
+2025.01.23 14:00:00;14;DEMO;BUY;IN;0.1;2291.79;0;-0.35;0;0;EA
+2025.01.23 16:00:00;14;DEMO;SELL;OUT;0.1;2287.97;-38.20;-0.35;0;0;SL
+2025.01.24 15:05:00;15;DEMO;SELL;IN;0.1;2255.60;0;-0.35;0;0;EA
+2025.01.24 15:15:00;15;DEMO;BUY;OUT;0.1;2250.99;46.10;-0.35;0;0;TP
+2025.01.27 12:35:00;16;DEMO;SELL;IN;0.1;2288.36;0;-0.35;0;0;EA
+2025.01.27 13:35:00;16;DEMO;BUY;OUT;0.1;2279.44;89.20;-0.35;0;0;TP
+2025.01.28 13:20:00;17;DEMO;BUY;IN;0.1;2308.67;0;-0.35;0;0;EA
+2025.01.28 13:35:00;17;DEMO;SELL;OUT;0.1;2304.61;-40.60;-0.35;0;0;SL
+2025.01.29 15:45:00;18;DEMO;SELL;IN;0.1;2269.63;0;-0.35;0;0;EA
+2025.01.29 16:45:00;18;DEMO;BUY;OUT;0.1;2262.66;69.70;-0.35;0;0;TP
+2025.01.30 09:10:00;19;DEMO;BUY;IN;0.1;2259.14;0;-0.35;0;0;EA
+2025.01.30 11:20:00;19;DEMO;SELL;OUT;0.1;2268.89;97.50;-0.35;0;0;TP
+2025.01.31 11:20:00;20;DEMO;SELL;IN;0.1;2306.32;0;-0.35;0;0;EA
+2025.01.31 13:50:00;20;DEMO;BUY;OUT;0.1;2314.27;-79.50;-0.35;0;0;SL
+2025.02.03 09:05:00;21;DEMO;SELL;IN;0.1;2302.76;0;-0.35;0;0;EA
+2025.02.03 09:50:00;21;DEMO;BUY;OUT;0.1;2306.56;-38.00;-0.35;0;0;SL
+2025.02.04 07:15:00;22;DEMO;SELL;IN;0.1;2278.48;0;-0.35;0;0;EA
+2025.02.04 08:30:00;22;DEMO;BUY;OUT;0.1;2282.60;-41.20;-0.35;0;0;SL
+2025.02.05 07:00:00;23;DEMO;BUY;IN;0.1;2282.91;0;-0.35;0;0;EA
+2025.02.05 08:05:00;23;DEMO;SELL;OUT;0.1;2278.86;-40.50;-0.35;0;0;SL
+2025.02.06 10:35:00;24;DEMO;BUY;IN;0.1;2280.89;0;-0.35;0;0;EA
+2025.02.06 12:45:00;24;DEMO;SELL;OUT;0.1;2293.00;121.10;-0.35;0;0;TP
+2025.02.07 13:20:00;25;DEMO;SELL;IN;0.1;2289.40;0;-0.35;0;0;EA
+2025.02.07 14:05:00;25;DEMO;BUY;OUT;0.1;2297.13;-77.30;-0.35;0;0;SL
+2025.02.10 14:45:00;26;DEMO;BUY;IN;0.1;2271.60;0;-0.35;0;0;EA
+2025.02.10 15:30:00;26;DEMO;SELL;OUT;0.1;2262.88;-87.20;-0.35;0;0;SL
+2025.02.11 07:40:00;27;DEMO;SELL;IN;0.1;2296.51;0;-0.35;0;0;EA
+2025.02.11 09:40:00;27;DEMO;BUY;OUT;0.1;2283.23;132.80;-0.35;0;0;TP
+2025.02.12 14:25:00;28;DEMO;SELL;IN;0.1;2264.05;0;-0.35;0;0;EA
+2025.02.12 14:50:00;28;DEMO;BUY;OUT;0.1;2268.64;-45.90;-0.35;0;0;SL
+2025.02.13 10:55:00;29;DEMO;BUY;IN;0.1;2255.50;0;-0.35;0;0;EA
+2025.02.13 13:40:00;29;DEMO;SELL;OUT;0.1;2248.26;-72.40;-0.35;0;0;SL
+2025.02.14 08:30:00;30;DEMO;BUY;IN;0.1;2253.51;0;-0.35;0;0;EA
+2025.02.14 11:00:00;30;DEMO;SELL;OUT;0.1;2246.54;-69.70;-0.35;0;0;SL
+2025.02.17 11:20:00;31;DEMO;BUY;IN;0.1;2301.81;0;-0.35;0;0;EA
+2025.02.17 11:50:00;31;DEMO;SELL;OUT;0.1;2297.20;-46.10;-0.35;0;0;SL
+2025.02.18 14:50:00;32;DEMO;BUY;IN;0.1;2273.63;0;-0.35;0;0;EA
+2025.02.18 17:00:00;32;DEMO;SELL;OUT;0.1;2266.13;-75.00;-0.35;0;0;SL
+2025.02.19 09:50:00;33;DEMO;BUY;IN;0.1;2251.64;0;-0.35;0;0;EA
+2025.02.19 12:35:00;33;DEMO;SELL;OUT;0.1;2246.02;-56.20;-0.35;0;0;SL
+2025.02.20 07:25:00;34;DEMO;BUY;IN;0.1;2308.15;0;-0.35;0;0;EA
+2025.02.20 07:40:00;34;DEMO;SELL;OUT;0.1;2298.41;-97.40;-0.35;0;0;SL
+2025.02.21 10:25:00;35;DEMO;SELL;IN;0.1;2273.63;0;-0.35;0;0;EA
+2025.02.21 10:40:00;35;DEMO;BUY;OUT;0.1;2281.26;-76.30;-0.35;0;0;SL
+2025.02.24 16:00:00;36;DEMO;BUY;IN;0.1;2290.75;0;-0.35;0;0;EA
+2025.02.24 17:55:00;36;DEMO;SELL;OUT;0.1;2283.31;-74.40;-0.35;0;0;SL
+2025.02.25 08:15:00;37;DEMO;SELL;IN;0.1;2251.30;0;-0.35;0;0;EA
+2025.02.25 10:50:00;37;DEMO;BUY;OUT;0.1;2244.10;72.00;-0.35;0;0;TP
+2025.02.26 15:40:00;38;DEMO;SELL;IN;0.1;2256.82;0;-0.35;0;0;EA
+2025.02.26 17:15:00;38;DEMO;BUY;OUT;0.1;2251.81;50.10;-0.35;0;0;TP
+2025.02.27 10:40:00;39;DEMO;BUY;IN;0.1;2307.53;0;-0.35;0;0;EA
+2025.02.27 11:40:00;39;DEMO;SELL;OUT;0.1;2300.52;-70.10;-0.35;0;0;SL
+2025.02.28 17:10:00;40;DEMO;BUY;IN;0.1;2301.88;0;-0.35;0;0;EA
+2025.02.28 18:20:00;40;DEMO;SELL;OUT;0.1;2294.48;-74.00;-0.35;0;0;SL
+2025.03.03 12:40:00;41;DEMO;BUY;IN;0.1;2303.94;0;-0.35;0;0;EA
+2025.03.03 15:10:00;41;DEMO;SELL;OUT;0.1;2310.16;62.20;-0.35;0;0;TP
+2025.03.04 08:25:00;42;DEMO;BUY;IN;0.1;2299.77;0;-0.35;0;0;EA
+2025.03.04 10:10:00;42;DEMO;SELL;OUT;0.1;2312.95;131.80;-0.35;0;0;TP
+2025.03.05 08:20:00;43;DEMO;BUY;IN;0.1;2251.10;0;-0.35;0;0;EA
+2025.03.05 10:25:00;43;DEMO;SELL;OUT;0.1;2246.93;-41.70;-0.35;0;0;SL
+2025.03.06 12:20:00;44;DEMO;BUY;IN;0.1;2280.01;0;-0.35;0;0;EA
+2025.03.06 14:50:00;44;DEMO;SELL;OUT;0.1;2291.77;117.60;-0.35;0;0;TP
+2025.03.07 09:10:00;45;DEMO;SELL;IN;0.1;2278.50;0;-0.35;0;0;EA
+2025.03.07 10:05:00;45;DEMO;BUY;OUT;0.1;2271.59;69.10;-0.35;0;0;TP
+2025.03.10 09:05:00;46;DEMO;SELL;IN;0.1;2264.99;0;-0.35;0;0;EA
+2025.03.10 11:25:00;46;DEMO;BUY;OUT;0.1;2260.41;45.80;-0.35;0;0;TP
+2025.03.11 17:05:00;47;DEMO;SELL;IN;0.1;2301.54;0;-0.35;0;0;EA
+2025.03.11 18:35:00;47;DEMO;BUY;OUT;0.1;2296.90;46.40;-0.35;0;0;TP
+2025.03.12 15:25:00;48;DEMO;BUY;IN;0.1;2251.88;0;-0.35;0;0;EA
+2025.03.12 15:50:00;48;DEMO;SELL;OUT;0.1;2262.97;110.90;-0.35;0;0;TP
+2025.03.13 15:50:00;49;DEMO;BUY;IN;0.1;2257.37;0;-0.35;0;0;EA
+2025.03.13 17:55:00;49;DEMO;SELL;OUT;0.1;2248.54;-88.30;-0.35;0;0;SL
+2025.03.14 08:45:00;50;DEMO;BUY;IN;0.1;2258.39;0;-0.35;0;0;EA
+2025.03.14 11:10:00;50;DEMO;SELL;OUT;0.1;2250.10;-82.90;-0.35;0;0;SL
+2025.03.17 10:40:00;51;DEMO;SELL;IN;0.1;2308.05;0;-0.35;0;0;EA
+2025.03.17 12:35:00;51;DEMO;BUY;OUT;0.1;2298.55;95.00;-0.35;0;0;TP
+2025.03.18 13:45:00;52;DEMO;SELL;IN;0.1;2250.55;0;-0.35;0;0;EA
+2025.03.18 15:40:00;52;DEMO;BUY;OUT;0.1;2257.04;-64.90;-0.35;0;0;SL
+2025.03.19 16:50:00;53;DEMO;BUY;IN;0.1;2268.23;0;-0.35;0;0;EA
+2025.03.19 17:15:00;53;DEMO;SELL;OUT;0.1;2264.19;-40.40;-0.35;0;0;SL
+2025.03.20 15:30:00;54;DEMO;SELL;IN;0.1;2269.02;0;-0.35;0;0;EA
+2025.03.20 17:50:00;54;DEMO;BUY;OUT;0.1;2255.89;131.30;-0.35;0;0;TP
+2025.03.21 09:35:00;55;DEMO;BUY;IN;0.1;2309.36;0;-0.35;0;0;EA
+2025.03.21 10:20:00;55;DEMO;SELL;OUT;0.1;2318.14;87.80;-0.35;0;0;TP
+2025.03.24 11:35:00;56;DEMO;SELL;IN;0.1;2256.02;0;-0.35;0;0;EA
+2025.03.24 13:35:00;56;DEMO;BUY;OUT;0.1;2243.08;129.40;-0.35;0;0;TP
+2025.03.25 07:20:00;57;DEMO;BUY;IN;0.1;2263.38;0;-0.35;0;0;EA
+2025.03.25 08:00:00;57;DEMO;SELL;OUT;0.1;2276.26;128.80;-0.35;0;0;TP
+2025.03.26 15:50:00;58;DEMO;BUY;IN;0.1;2260.90;0;-0.35;0;0;EA
+2025.03.26 18:00:00;58;DEMO;SELL;OUT;0.1;2251.07;-98.30;-0.35;0;0;SL
+2025.03.27 14:55:00;59;DEMO;SELL;IN;0.1;2261.83;0;-0.35;0;0;EA
+2025.03.27 17:10:00;59;DEMO;BUY;OUT;0.1;2250.02;118.10;-0.35;0;0;TP
+2025.03.28 09:55:00;60;DEMO;BUY;IN;0.1;2279.75;0;-0.35;0;0;EA
+2025.03.28 10:35:00;60;DEMO;SELL;OUT;0.1;2275.75;-40.00;-0.35;0;0;SL
+2025.03.31 10:25:00;61;DEMO;SELL;IN;0.1;2257.15;0;-0.35;0;0;EA
+2025.03.31 12:45:00;61;DEMO;BUY;OUT;0.1;2250.43;67.20;-0.35;0;0;TP
+2025.04.01 17:40:00;62;DEMO;BUY;IN;0.1;2277.46;0;-0.35;0;0;EA
+2025.04.01 19:35:00;62;DEMO;SELL;OUT;0.1;2281.81;43.50;-0.35;0;0;TP
+2025.04.02 14:55:00;63;DEMO;BUY;IN;0.1;2293.78;0;-0.35;0;0;EA
+2025.04.02 16:55:00;63;DEMO;SELL;OUT;0.1;2284.09;-96.90;-0.35;0;0;SL
+2025.04.03 08:55:00;64;DEMO;SELL;IN;0.1;2307.92;0;-0.35;0;0;EA
+2025.04.03 10:15:00;64;DEMO;BUY;OUT;0.1;2301.26;66.60;-0.35;0;0;TP
+2025.04.04 17:15:00;65;DEMO;BUY;IN;0.1;2294.35;0;-0.35;0;0;EA
+2025.04.04 18:55:00;65;DEMO;SELL;OUT;0.1;2298.52;41.70;-0.35;0;0;TP
+2025.04.07 11:25:00;66;DEMO;BUY;IN;0.1;2302.45;0;-0.35;0;0;EA
+2025.04.07 13:20:00;66;DEMO;SELL;OUT;0.1;2306.28;38.30;-0.35;0;0;TP
+2025.04.08 13:25:00;67;DEMO;SELL;IN;0.1;2252.75;0;-0.35;0;0;EA
+2025.04.08 15:00:00;67;DEMO;BUY;OUT;0.1;2260.88;-81.30;-0.35;0;0;SL
+2025.04.09 10:30:00;68;DEMO;BUY;IN;0.1;2267.60;0;-0.35;0;0;EA
+2025.04.09 11:20:00;68;DEMO;SELL;OUT;0.1;2280.50;129.00;-0.35;0;0;TP
+2025.04.10 13:50:00;69;DEMO;BUY;IN;0.1;2252.42;0;-0.35;0;0;EA
+2025.04.10 16:30:00;69;DEMO;SELL;OUT;0.1;2261.81;93.90;-0.35;0;0;TP
+2025.04.11 08:25:00;70;DEMO;BUY;IN;0.1;2254.86;0;-0.35;0;0;EA
+2025.04.11 09:05:00;70;DEMO;SELL;OUT;0.1;2266.66;118.00;-0.35;0;0;TP
+2025.04.14 12:50:00;71;DEMO;SELL;IN;0.1;2263.27;0;-0.35;0;0;EA
+2025.04.14 13:50:00;71;DEMO;BUY;OUT;0.1;2257.00;62.70;-0.35;0;0;TP
+2025.04.15 08:30:00;72;DEMO;BUY;IN;0.1;2275.34;0;-0.35;0;0;EA
+2025.04.15 10:10:00;72;DEMO;SELL;OUT;0.1;2288.36;130.20;-0.35;0;0;TP
+2025.04.16 14:20:00;73;DEMO;BUY;IN;0.1;2278.08;0;-0.35;0;0;EA
+2025.04.16 16:40:00;73;DEMO;SELL;OUT;0.1;2285.97;78.90;-0.35;0;0;TP
+2025.04.17 16:20:00;74;DEMO;BUY;IN;0.1;2302.85;0;-0.35;0;0;EA
+2025.04.17 18:05:00;74;DEMO;SELL;OUT;0.1;2309.68;68.30;-0.35;0;0;TP
+2025.04.18 08:00:00;75;DEMO;BUY;IN;0.1;2266.48;0;-0.35;0;0;EA
+2025.04.18 09:35:00;75;DEMO;SELL;OUT;0.1;2256.51;-99.70;-0.35;0;0;SL
+2025.04.21 09:15:00;76;DEMO;BUY;IN;0.1;2290.10;0;-0.35;0;0;EA
+2025.04.21 09:40:00;76;DEMO;SELL;OUT;0.1;2282.13;-79.70;-0.35;0;0;SL
+2025.04.22 11:10:00;77;DEMO;SELL;IN;0.1;2305.54;0;-0.35;0;0;EA
+2025.04.22 13:10:00;77;DEMO;BUY;OUT;0.1;2310.44;-49.00;-0.35;0;0;SL
+2025.04.23 17:05:00;78;DEMO;SELL;IN;0.1;2294.91;0;-0.35;0;0;EA
+2025.04.23 18:10:00;78;DEMO;BUY;OUT;0.1;2286.17;87.40;-0.35;0;0;TP
+2025.04.24 07:10:00;79;DEMO;SELL;IN;0.1;2299.39;0;-0.35;0;0;EA
+2025.04.24 07:55:00;79;DEMO;BUY;OUT;0.1;2293.03;63.60;-0.35;0;0;TP
+2025.04.25 08:30:00;80;DEMO;BUY;IN;0.1;2308.69;0;-0.35;0;0;EA
+2025.04.25 10:30:00;80;DEMO;SELL;OUT;0.1;2315.92;72.30;-0.35;0;0;TP
+2025.04.28 12:55:00;81;DEMO;BUY;IN;0.1;2254.29;0;-0.35;0;0;EA
+2025.04.28 15:15:00;81;DEMO;SELL;OUT;0.1;2259.77;54.80;-0.35;0;0;TP
+2025.04.29 17:35:00;82;DEMO;SELL;IN;0.1;2284.28;0;-0.35;0;0;EA
+2025.04.29 18:20:00;82;DEMO;BUY;OUT;0.1;2293.44;-91.60;-0.35;0;0;SL
+2025.04.30 07:40:00;83;DEMO;BUY;IN;0.1;2294.79;0;-0.35;0;0;EA
+2025.04.30 10:00:00;83;DEMO;SELL;OUT;0.1;2288.33;-64.60;-0.35;0;0;SL
+2025.05.01 12:45:00;84;DEMO;SELL;IN;0.1;2279.24;0;-0.35;0;0;EA
+2025.05.01 14:20:00;84;DEMO;BUY;OUT;0.1;2285.78;-65.40;-0.35;0;0;SL
+2025.05.02 08:05:00;85;DEMO;SELL;IN;0.1;2251.80;0;-0.35;0;0;EA
+2025.05.02 09:10:00;85;DEMO;BUY;OUT;0.1;2259.42;-76.20;-0.35;0;0;SL
+2025.05.05 12:35:00;86;DEMO;SELL;IN;0.1;2299.26;0;-0.35;0;0;EA
+2025.05.05 12:55:00;86;DEMO;BUY;OUT;0.1;2289.63;96.30;-0.35;0;0;TP
+2025.05.06 12:40:00;87;DEMO;SELL;IN;0.1;2296.40;0;-0.35;0;0;EA
+2025.05.06 13:15:00;87;DEMO;BUY;OUT;0.1;2304.90;-85.00;-0.35;0;0;SL
+2025.05.07 10:10:00;88;DEMO;BUY;IN;0.1;2262.17;0;-0.35;0;0;EA
+2025.05.07 12:05:00;88;DEMO;SELL;OUT;0.1;2252.82;-93.50;-0.35;0;0;SL
+2025.05.08 07:30:00;89;DEMO;SELL;IN;0.1;2299.22;0;-0.35;0;0;EA
+2025.05.08 09:50:00;89;DEMO;BUY;OUT;0.1;2305.74;-65.20;-0.35;0;0;SL
+2025.05.09 11:55:00;90;DEMO;SELL;IN;0.1;2250.23;0;-0.35;0;0;EA
+2025.05.09 12:55:00;90;DEMO;BUY;OUT;0.1;2241.27;89.60;-0.35;0;0;TP
+2025.05.12 15:40:00;91;DEMO;SELL;IN;0.1;2264.85;0;-0.35;0;0;EA
+2025.05.12 17:20:00;91;DEMO;BUY;OUT;0.1;2270.51;-56.60;-0.35;0;0;SL
+2025.05.13 08:20:00;92;DEMO;BUY;IN;0.1;2291.19;0;-0.35;0;0;EA
+2025.05.13 11:05:00;92;DEMO;SELL;OUT;0.1;2284.51;-66.80;-0.35;0;0;SL
+2025.05.14 13:15:00;93;DEMO;BUY;IN;0.1;2254.56;0;-0.35;0;0;EA
+2025.05.14 14:00:00;93;DEMO;SELL;OUT;0.1;2246.96;-76.00;-0.35;0;0;SL
+2025.05.15 15:55:00;94;DEMO;SELL;IN;0.1;2277.09;0;-0.35;0;0;EA
+2025.05.15 17:05:00;94;DEMO;BUY;OUT;0.1;2270.93;61.60;-0.35;0;0;TP
+2025.05.16 16:30:00;95;DEMO;BUY;IN;0.1;2279.26;0;-0.35;0;0;EA
+2025.05.16 17:30:00;95;DEMO;SELL;OUT;0.1;2274.75;-45.10;-0.35;0;0;SL
+2025.05.19 14:50:00;96;DEMO;BUY;IN;0.1;2275.93;0;-0.35;0;0;EA
+2025.05.19 15:50:00;96;DEMO;SELL;OUT;0.1;2282.63;67.00;-0.35;0;0;TP
+2025.05.20 16:25:00;97;DEMO;SELL;IN;0.1;2301.71;0;-0.35;0;0;EA
+2025.05.20 17:05:00;97;DEMO;BUY;OUT;0.1;2307.25;-55.40;-0.35;0;0;SL
+2025.05.21 10:30:00;98;DEMO;SELL;IN;0.1;2258.25;0;-0.35;0;0;EA
+2025.05.21 11:25:00;98;DEMO;BUY;OUT;0.1;2250.61;76.40;-0.35;0;0;TP
+2025.05.22 09:20:00;99;DEMO;SELL;IN;0.1;2293.78;0;-0.35;0;0;EA
+2025.05.22 11:10:00;99;DEMO;BUY;OUT;0.1;2302.65;-88.70;-0.35;0;0;SL
+2025.05.23 11:05:00;100;DEMO;BUY;IN;0.1;2260.57;0;-0.35;0;0;EA
+2025.05.23 13:10:00;100;DEMO;SELL;OUT;0.1;2252.11;-84.60;-0.35;0;0;SL
+2025.05.26 17:35:00;101;DEMO;BUY;IN;0.1;2284.50;0;-0.35;0;0;EA
+2025.05.26 20:15:00;101;DEMO;SELL;OUT;0.1;2293.94;94.40;-0.35;0;0;TP
+2025.05.27 10:55:00;102;DEMO;BUY;IN;0.1;2261.71;0;-0.35;0;0;EA
+2025.05.27 13:20:00;102;DEMO;SELL;OUT;0.1;2274.92;132.10;-0.35;0;0;TP
+2025.05.28 12:35:00;103;DEMO;BUY;IN;0.1;2251.60;0;-0.35;0;0;EA
+2025.05.28 13:00:00;103;DEMO;SELL;OUT;0.1;2244.84;-67.60;-0.35;0;0;SL
+2025.05.29 16:10:00;104;DEMO;SELL;IN;0.1;2268.83;0;-0.35;0;0;EA
+2025.05.29 16:30:00;104;DEMO;BUY;OUT;0.1;2256.82;120.10;-0.35;0;0;TP
+2025.05.30 16:10:00;105;DEMO;SELL;IN;0.1;2287.22;0;-0.35;0;0;EA
+2025.05.30 18:00:00;105;DEMO;BUY;OUT;0.1;2275.18;120.40;-0.35;0;0;TP
+2025.06.02 14:55:00;106;DEMO;BUY;IN;0.1;2308.28;0;-0.35;0;0;EA
+2025.06.02 17:25:00;106;DEMO;SELL;OUT;0.1;2312.68;44.00;-0.35;0;0;TP
+2025.06.03 13:15:00;107;DEMO;BUY;IN;0.1;2270.68;0;-0.35;0;0;EA
+2025.06.03 14:05:00;107;DEMO;SELL;OUT;0.1;2262.76;-79.20;-0.35;0;0;SL
+2025.06.04 13:30:00;108;DEMO;BUY;IN;0.1;2302.50;0;-0.35;0;0;EA
+2025.06.04 14:25:00;108;DEMO;SELL;OUT;0.1;2314.41;119.10;-0.35;0;0;TP
+2025.06.05 09:35:00;109;DEMO;SELL;IN;0.1;2261.66;0;-0.35;0;0;EA
+2025.06.05 10:20:00;109;DEMO;BUY;OUT;0.1;2252.81;88.50;-0.35;0;0;TP
+2025.06.06 15:30:00;110;DEMO;SELL;IN;0.1;2259.89;0;-0.35;0;0;EA
+2025.06.06 17:00:00;110;DEMO;BUY;OUT;0.1;2268.16;-82.70;-0.35;0;0;SL
+2025.06.09 17:40:00;111;DEMO;SELL;IN;0.1;2305.54;0;-0.35;0;0;EA
+2025.06.09 17:50:00;111;DEMO;BUY;OUT;0.1;2294.79;107.50;-0.35;0;0;TP
+2025.06.10 08:20:00;112;DEMO;BUY;IN;0.1;2261.85;0;-0.35;0;0;EA
+2025.06.10 09:35:00;112;DEMO;SELL;OUT;0.1;2265.99;41.40;-0.35;0;0;TP
+2025.06.11 14:20:00;113;DEMO;BUY;IN;0.1;2283.91;0;-0.35;0;0;EA
+2025.06.11 17:00:00;113;DEMO;SELL;OUT;0.1;2292.59;86.80;-0.35;0;0;TP
+2025.06.12 07:10:00;114;DEMO;BUY;IN;0.1;2305.56;0;-0.35;0;0;EA
+2025.06.12 08:15:00;114;DEMO;SELL;OUT;0.1;2313.71;81.50;-0.35;0;0;TP
+2025.06.13 16:55:00;115;DEMO;SELL;IN;0.1;2281.00;0;-0.35;0;0;EA
+2025.06.13 18:40:00;115;DEMO;BUY;OUT;0.1;2285.32;-43.20;-0.35;0;0;SL
+2025.06.16 16:05:00;116;DEMO;SELL;IN;0.1;2266.01;0;-0.35;0;0;EA
+2025.06.16 18:40:00;116;DEMO;BUY;OUT;0.1;2258.96;70.50;-0.35;0;0;TP
+2025.06.17 07:35:00;117;DEMO;SELL;IN;0.1;2263.50;0;-0.35;0;0;EA
+2025.06.17 08:15:00;117;DEMO;BUY;OUT;0.1;2255.11;83.90;-0.35;0;0;TP
+2025.06.18 12:05:00;118;DEMO;BUY;IN;0.1;2288.18;0;-0.35;0;0;EA
+2025.06.18 14:40:00;118;DEMO;SELL;OUT;0.1;2281.01;-71.70;-0.35;0;0;SL
+2025.06.19 13:45:00;119;DEMO;BUY;IN;0.1;2254.56;0;-0.35;0;0;EA
+2025.06.19 15:10:00;119;DEMO;SELL;OUT;0.1;2265.29;107.30;-0.35;0;0;TP
+2025.06.20 10:50:00;120;DEMO;SELL;IN;0.1;2292.21;0;-0.35;0;0;EA
+2025.06.20 11:30:00;120;DEMO;BUY;OUT;0.1;2299.64;-74.30;-0.35;0;0;SL
+END;240
+</script>
+<script>
+// SPDX-License-Identifier: MIT
+(() => {
+  'use strict';
+  const $=id=>document.getElementById(id);
+  const fmt=new Intl.NumberFormat('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const exact=new Intl.NumberFormat('pt-BR',{maximumFractionDigits:8});
+  const f=x=>x===null?'—':x===Infinity?'∞':fmt.format(x);
+  const pct=x=>x===null?'—':f(x)+'%';
+  const signed=x=>(x>0?'+':'')+f(x);
+  const tone=x=>x>0?'up':x<0?'down':'';
+  const day=s=>s.slice(0,10).split('-').reverse().join('/');
+  const months=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+  const month=k=>months[+k.slice(5,7)-1]+'/'+k.slice(2,4);
+  const sides={BUY:'Compra',SELL:'Venda'};
+  const span=rows=>rows.length?day(rows[0].end)+' – '+day(rows[rows.length-1].end):'Sem operações';
+  const sample=QR.parse($('synthetic').textContent);
+  const colors=['#007f6b','#4669bf'];
+  const perPage=12;
+  let A=sample,B=null,sets=[],page=0,metric='curve',generation=0;
+  function add(parent,name,text,css=''){
+    const el=document.createElement(name);
+    el.textContent=text; el.className=css; parent.append(el); return el;
+  }
+  function card(name,value,help,css=''){
+    const el=add($('cards'),'div','','card');
+    add(el,'span',name); add(el,'b',value,css); add(el,'small',help);
+  }
+  function options(id,values,description,format){
+    const el=$(id); const prev=el.value;
+    el.replaceChildren(new Option(description,''));
+    for (const v of [...values].sort()) el.add(new Option(format(v),v));
+    if(values.has(prev)) el.value=prev;
+  }
+  function configure(reset=false){
+    if(reset) for(const id of ['month','symbol','side']) $(id).value='';
+    const symbols=new Set(),dates=new Set();
+    for(const r of [A,B]) if(r) for(const t of r.trades) {
+      symbols.add(t.symbol); dates.add(t.end.slice(0,7));
+    }
+    options('symbol',symbols,'Todos os ativos',s=>s);
+    options('month',dates,'Todos os meses',month);
+    $('error').hidden=true;
+    render();
+  }
+  async function load(which){
+    const el=$('load'+which),file=el.files[0];
+    if(!file) return;
+    const requestId=++generation;
+    el.value='';
+    try {
+      if(file.size>32*1024*1024) throw Error('Limite de 32 MiB. Reduza o período do teste.');
+      const data=QR.parse(QR.decode(await file.arrayBuffer()));
+      if(requestId!==generation) return;
+      if(which==='A') { A=data; B=null; configure(true); }
+      else {
+        if(A.ccy!==data.ccy && A.ccy!=='u.m.' && data.ccy!=='u.m.')
+          throw Error('Moedas diferentes. Compare testes na mesma moeda.');
+        B=data; configure();
+      }
+    } catch(e) {
+      if(requestId!==generation) return;
+      $('error').textContent='Teste '+which+' não carregado. '+e.message+' A visualização anterior foi mantida.';
+      $('error').hidden=false;
+    }
+  }
+  function render(){
+    page=0;
+    const filters=['side','month','symbol'].map(id=>$(id).value);
+    sets=[A,B].filter(Boolean).map((r,i)=>{
+      const rows=QR.filter(r.trades,...filters);
+      return {name:i?'B':'A',rows,...QR.stats(rows,r.start),r};
+    });
+    const a=sets[0],status=$('info'),warnings=[];
+    status.replaceChildren();
+    if(A===sample || A.trades.some(t=>t.symbol==='DEMO')) add(status,'strong','DADOS SINTÉTICOS','badge');
+    const symbols=[...new Set(a.rows.map(t=>t.symbol))];
+    add(status,'b',['A',symbols.length===1?symbols[0]:symbols.length+' ativos',A.period,A.ccy].filter(Boolean).join(' · '));
+    add(status,'span',span(a.rows));
+    $('cards').replaceChildren();
+    card('Resultado líquido',signed(a.net),pct(a.ret)+' sobre o inicial',tone(a.net));
+    card('Taxa de acerto',pct(a.win),a.wins+' ganhos · '+a.loss+' perdas');
+    card('Fator de lucro',f(a.pf),'Média de '+f(a.mean)+' por operação');
+    card('Drawdown máximo',f(a.dd),pct(a.ddPct)+' de queda máxima',a.dd?'down':'');
+    card('Operações',String(a.n),'Perdas seguidas · '+a.streak);
+    $('comparison').hidden=!B;
+    $('runs').replaceChildren();
+    for(const s of sets){
+      const r=s.r;
+      if(Math.abs(r.diff)>0.005) warnings.push('Teste '+s.name+' com diferença de '+signed(r.diff)+' entre o painel e o MT5 ('+f(r.net)+'). Revise custos separados e arredondamentos antes de usar os resultados.');
+      if(!s.n) warnings.push('Nenhuma operação encerrada em '+s.name+' para esta seleção.');
+      const tr=add($('runs'),'tr','');
+      [s.name+' · '+r.ccy,span(s.rows),f(r.start),s.n,pct(s.win),signed(s.net),pct(s.ret),f(s.pf),f(s.dd)].forEach((v,i)=>add(tr,'td',v,i===5?tone(s.net):''));
+    }
+    if(B && (A.ccy==='u.m.'||B.ccy==='u.m.')) warnings.push('HTML sem moeda identificada. Confira se os dois depósitos usam a mesma moeda.');
+    if(B && A===sample) warnings.push('O teste A ainda é o exemplo sintético. Abra um arquivo em A para substituir a demonstração.');
+    $('warning').textContent=warnings.join(' '); $('warning').hidden=!warnings.length;
+    $('checks').textContent='A · Saldo inicial '+f(A.start)+'  /  final '+f(A.start+a.net)+'  ·  Comissão, swap e taxas '+signed(a.costs)+'  ·  Zeradas '+a.flat+
+      (filters.some(Boolean)?'  ·  Curva recalculada com os filtros.':
+      (A.dd===null?'':'  ·  DD de patrimônio no MT5 '+f(A.dd))+
+      (Math.abs(A.diff)<=.005?'  ·  Total conferido com o arquivo.':''));
+    chart(); groups(); table();
+  }
+  function groups(){
+    const mode=$('group').value, list=QR.groups(sets[0].rows,mode),bins=$('bins');
+    bins.replaceChildren();
+    const top=add(bins,'div','','bin');
+    for(const s of ['Grupo','Operações','Líquido','Acerto']) add(top,'span',s);
+    top.firstChild.style.textAlign='left';top.children[1].style.textAlign='left';
+    const max=list.reduce((m,g)=>Math.max(m,Math.abs(g.net)),1);
+    for(const g of list){
+      const k=g.key,caption=mode==='month'?month(k):mode==='day'?['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][+k]:mode==='side'?sides[k]:k;
+      const row=add(bins,'div','','bin');
+      add(row,'div',caption);
+      const box=add(row,'div','');box.style.cssText='display:grid;grid-template-columns:30px 1fr;align-items:center;gap:4px';
+      add(box,'small',String(g.n));
+      const bar=add(add(box,'i',''),'em','');
+      bar.style.width=(50*Math.abs(g.net)/max)+'%';
+      bar.style[g.net<0?'right':'left']='50%';
+      bar.style.background=g.net<0?'#dc7767':colors[0];
+      add(row,'b',signed(g.net),tone(g.net));add(row,'span',Math.round(g.win)+'%');
+    }
+    $('basis').textContent=mode==='month'?'Mês de encerramento':mode==='side'?'Direção da posição':'Abertura no horário do servidor';
+    $('basis').style.marginTop='14px';
+  }
+  function chart(){
+    const svg=$('chart'),width=svg.clientWidth,height=svg.clientHeight;
+    if(!width || !sets.length) return;
+    const drawdown=metric==='drops';
+    $('chartName').textContent=drawdown?'Queda desde o pico':'Saldo por operação';
+    svg.setAttribute('aria-label',$('chartName').textContent);
+    svg.replaceChildren();$('legend').replaceChildren(); $('tip').hidden=true;
+    const node=(tag,attrs,parent=svg)=>{
+      const n=document.createElementNS('http://www.w3.org/2000/svg',tag);
+      for(const [k,v] of Object.entries(attrs)) n.setAttribute(k,v);
+      parent.append(n);return n;
+    };
+    let lo=Infinity,hi=-Infinity,cap=1;
+    for(const s of sets){
+      for(const n of s[metric]) { lo=Math.min(lo,n); hi=Math.max(hi,n); }
+      cap=Math.max(cap,s.n);
+      add($('legend'),'span',s.name+' · '+s.n+' operações · '+s.r.ccy);
+    }
+    const pad=Math.max((hi-lo)*.08,.01);
+    hi+=pad;lo-=pad;
+    const label=x=>Math.abs(x)>999999 ? (x/1e6).toFixed(2)+' M' :
+      (hi-lo<8?f(x):Math.round(x).toLocaleString('pt-BR'));
+    const left=12+7*Math.max(label(lo).length,label(hi).length),right=width-19,top=16,bottom=height-29;
+    const x=i=>left+i/cap*(right-left),y=v=>bottom-(v-lo)/(hi-lo)*(bottom-top);
+    const tag=(v,px,py,anchor='end')=>{node('text',{x:px,y:py,'text-anchor':anchor,'font-size':11,fill:'#617482'}).textContent=v;};
+    for(let i=0;i<=4;i++){
+      const val=lo+(hi-lo)*i/4;
+      node('line',{x1:left,x2:right,y1:y(val),y2:y(val),stroke:'#e4ebee'});
+      tag(label(val),left-8,y(val)+4);
+    }
+    const ticks=Math.min(cap,width<420?4:6);
+    for(let i=0;i<=ticks;i++){
+      const n=Math.round(cap*i/ticks);tag(n,x(n),height-5,'middle');
+    }
+    const gradient=node('linearGradient',{id:'shade',x1:0,x2:0,y1:0,y2:1},node('defs',{}));
+    const lineColor=drawdown?'#bf503d':colors[0];
+    node('stop',{offset:'0%','stop-color':lineColor,'stop-opacity':.18},gradient);
+    node('stop',{offset:'100%','stop-color':lineColor,'stop-opacity':.01},gradient);
+    for(const [idx,s] of sets.entries()){
+      const data=s[metric],color=idx?colors[1]:lineColor;
+      const path=data.map((v,i)=>(i?'L':'M')+x(i).toFixed(2)+' '+y(v).toFixed(2)).join(' ');
+      if(!idx) node('path',{d:path+' L'+x(s.n)+' '+bottom+' L'+left+' '+bottom+' Z',fill:'url(#shade)'});
+      node('path',{d:path,stroke:color,'stroke-width':2.2,fill:'none','stroke-linejoin':'round'});
+      node('circle',{cx:x(s.n),cy:y(data[s.n]),r:4,fill:color,stroke:'white','stroke-width':1.5});
+    }
+    const guide=node('line',{y1:top,y2:bottom,stroke:'#667983','stroke-dasharray':'3 4',visibility:'hidden'});
+    svg.onpointermove=e=>{
+      const pos=e.clientX-svg.getBoundingClientRect().left;
+      const i=Math.max(0,Math.min(cap,Math.round(cap*(pos-left)/(right-left))));
+      guide.setAttribute('x1',x(i));guide.setAttribute('x2',x(i));guide.setAttribute('visibility','visible');
+      const tip=$('tip');
+      tip.textContent=(i?'Operação '+i:'Início')+'\n'+sets.filter(s=>i<=s.n).map(s=>s.name+'   '+f(s[metric][i])+(i?'   '+day(s.rows[i-1].end):'')).join('\n');
+      tip.hidden=false;tip.style.left=Math.max(0,Math.min(width-tip.offsetWidth,x(i)+5))+'px';
+    };
+    svg.onpointerleave=()=>{guide.setAttribute('visibility','hidden');$('tip').hidden=true;};
+  }
+  function table(){
+    const rows=sets[0].rows,offset=page*perPage,tbody=$('trades');
+    tbody.replaceChildren();
+    rows.slice(offset,offset+perPage).forEach((r,j)=>{
+      const tr=add(tbody,'tr','');
+      [offset+j+1,day(r.start)+r.start.slice(10),day(r.end)+r.end.slice(10),r.symbol,sides[r.side],
+       exact.format(r.volume),exact.format(r.open),exact.format(r.close),r.reason==='OTHER'?'Outro':r.reason,
+       signed(r.costs),signed(r.net)].forEach((v,i)=>add(tr,'td',v,i===10?tone(r.net):''));
+    });
+    $('prev').disabled=page===0;$('next').disabled=offset+perPage>=rows.length;
+    $('page').textContent=rows.length?(offset+1)+'–'+Math.min(offset+perPage,rows.length)+' de '+rows.length:'Sem operações';
+    $('download').disabled=!rows.length;
+  }
+  $('prev').onclick=()=>{page--;table();};
+  $('next').onclick=()=>{page++;table();};
+  $('download').onclick=()=>{
+    const url=URL.createObjectURL(new Blob(['\uFEFF',QR.exportTrades(sets[0].rows)],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download='QR_operacoes_A.csv';link.click();
+    setTimeout(()=>URL.revokeObjectURL(url),2000);
+  };
+  $('group').onchange=groups;
+  for(const k of ['month','symbol','side']) $(k).onchange=render;
+  for(const id of ['bal','drop']) $(id).onclick=()=>{
+    metric=id==='bal'?'curve':'drops';
+    for(const key of ['bal','drop']) $(key).classList.toggle('active',id===key);
+    chart();
+  };
+  for(const name of ['A','B']) $('load'+name).onchange=()=>load(name);
+  $('reset').onclick=()=>{generation++;A=sample;B=null;$('group').value='month';$('bal').click();configure(true);};
+  $('remove').onclick=()=>{generation++;B=null;configure();};
+  new ResizeObserver(chart).observe($('plot'));
+  configure(true);
+})();
+
+</script>
+</body></html>
