@@ -4,11 +4,17 @@ const QR = (() => {
   'use strict';
   const header = 'time;position;symbol;side;entry;volume;price;profit;commission;swap;fee;reason';
   const check = (ok, msg) => { if (!ok) throw new Error(msg); };
-  const money = x => Math.round(x * 1e8) / 1e8 || 0;
+  const money = x => {
+    const rounded = Math.round(x * 1e8) / 1e8;
+    check(Number.isFinite(rounded),'Valor fora do intervalo numérico.');
+    return rounded || 0;
+  };
+  const maxBytes=32*1024*1024;
   function num(s) {
     const clean = String(s).trim().replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
     check(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(clean) && Number.isFinite(+clean),
       'Valor numérico ausente ou ambíguo.');
+    check(Number.isFinite(+clean*1e8),'Valor fora do intervalo numérico.');
     return +clean;
   }
   function stamp(s) {
@@ -32,20 +38,23 @@ const QR = (() => {
       'Tipo ou direção da execução incompatível.');
     check(['SL','TP','SO','EA','OTHER'].includes(reason),'Motivo de saída inválido.');
     const volume=num(v), price=num(p);
-    check(volume>0 && price>0,'Volume ou preço inválido.');
+    check(volume>0 && price>0 && money(volume)===volume && money(price)===price &&
+      Number.isSafeInteger(Math.round(volume*1e8)),
+      'Volume ou preço inválido. Use até oito casas decimais.');
     return {time:stamp(date), id,symbol:label(symbol),side,entry,volume,price,
       gross:num(g),commission:num(c),swap:num(s),fee:num(f),reason};
   }
   // One round trip = first fill to complete flat by position ID. Netting
   // reversals in a single fill are rejected rather than allocating costs by guess.
   function pair(fills) {
-    const open=new Map(), trades=[];
+    const open=new Map(), closed=new Set(), trades=[];
     let last='';
     for (const d of fills) {
       check(d.time>=last,'Execuções fora da ordem cronológica.');
       last=d.time;
       let a=open.get(d.id);
       if (!a) {
+        check(!closed.has(d.id),'Identificador de posição já encerrada. Verifique linhas duplicadas.');
         check(d.entry==='IN','Saída sem entrada. Confira o período do relatório.');
         a={start:d.time, symbol:d.symbol,side:d.side,volume:0,closed:0,
            entryValue:0,exitValue:0,gross:0,commission:0,swap:0,fee:0};
@@ -68,6 +77,7 @@ const QR = (() => {
             reason:d.reason,gross:a.gross,costs,net:money(a.gross+costs),
             commission:a.commission,swap:a.swap,fee:a.fee});
           open.delete(d.id);
+          closed.add(d.id);
         }
       }
     }
@@ -126,7 +136,12 @@ const QR = (() => {
           cols={bal,profit,swap,comm,fee};
         continue;
       }
-      if (!/^\d{4}[.-]\d\d[.-]\d\d/.test(row[0]||'')) continue;
+      if (!/^\d{4}[.-]\d\d[.-]\d\d/.test(row[0]||'')) {
+        // A malformed timestamp must not silently drop a pair of deals.
+        check(!row[4] || !['in','out','entrada','saida','新規','決済'].includes(key(row[4])),
+          'Data inválida na tabela de negócios.');
+        continue;
+      }
       check(row.length>cols.bal,'Linha incompleta na tabela de negócios.');
       const type=key(row[3]), dir=key(row[4]);
       if (['balance','saldo','入金','残高'].includes(type)) {
@@ -163,6 +178,7 @@ const QR = (() => {
   }
   function decode(input) {
     const bytes=new Uint8Array(input);
+    check(bytes.length<=maxBytes,'Limite de 32 MiB. Reduza o período do teste.');
     const encoding=bytes[0]===0xfe && bytes[1]===0xff ? 'utf-16be' :
       (bytes[0]===0xff && bytes[1]===0xfe || bytes[1]===0) ? 'utf-16le' : 'utf-8';
     return new TextDecoder(encoding,{fatal:true}).decode(bytes);
@@ -192,20 +208,66 @@ const QR = (() => {
     return rows.filter(t=>(!side || t.side===side) && (!month || t.end.slice(0,7)===month)
       && (!symbol || t.symbol===symbol));
   }
+  const modes=Object.freeze(['month','day','hour','side','symbol','reason']);
   function groups(rows,mode) {
+    check(modes.includes(mode),'Agrupamento desconhecido.');
     const bins=new Map();
     for(const t of rows){
       const k=mode==='month'? t.end.slice(0,7) : mode==='hour'?t.start.slice(11,13)+'h' :
-        mode==='day'?String(new Date(t.start.slice(0,10)+'T00:00:00Z').getUTCDay()) : t.side;
+        mode==='day'?String(new Date(t.start.slice(0,10)+'T00:00:00Z').getUTCDay()) : t[mode];
       if(!bins.has(k)) bins.set(k,[]);
       bins.get(k).push(t);
     }
     return Array.from(bins.keys()).sort().map(k=>({key:k,...stats(bins.get(k),0)}));
   }
+  // Simulate one extra round-trip fee per lot, after pairing all partial fills.
+  // Keep the original tester reference and equity DD on A only.
+  function costScenario(source,amount) {
+    const raw=String(amount).trim();
+    check(/^\d+(?:[.,]\d{1,8})?$/.test(raw) && num(raw)>0 && num(raw)<=1e8,
+      'Informe um custo positivo de até 100.000.000, com até oito casas decimais.');
+    const perLot=num(raw);
+    const trades=source.trades.map(t=>{
+      const extra=money(t.volume*perLot);
+      return {...t,fee:money(t.fee-extra),costs:money(t.costs-extra),net:money(t.net-extra)};
+    });
+    const net=money(trades.reduce((sum,t)=>sum+t.net,0));
+    return {format:'scenario',perLot,ccy:source.ccy,start:source.start,period:source.period,
+      net,dd:null,diff:null,trades};
+  }
+  function comparable(a,b) {
+    if(!b || b.format==='scenario') return true;
+    if(a.ccy==='u.m.' || b.ccy==='u.m.') return false;
+    check(a.ccy===b.ccy,'Moedas diferentes. Compare testes na mesma moeda.');
+    return true;
+  }
+  // Match by key. An absent bucket is not a zero-P&L observation.
+  function compareGroups(a,b,mode,allowDelta) {
+    const buckets=rows=>new Map(groups(rows,mode).map(g=>[g.key,g]));
+    const left=buckets(a), right=buckets(b||[]);
+    return [...new Set([...left.keys(),...right.keys()])].sort().map(key=>{
+      const A=left.get(key)||null, B=right.get(key)||null;
+      return {key,A,B,delta:allowDelta && A && B ? money(B.net-A.net) : null};
+    });
+  }
+  function exportGroups(items,mode,withB) {
+    check(modes.includes(mode),'Agrupamento desconhecido.');
+    const cols=s=>['positions','win_pct','net','costs'].map(k=>s+'_'+k);
+    const cells=g=>g ? [g.n,money(g.win),g.net,g.costs] : ['','','',''];
+    const names=[mode,...cols('a')];
+    if(withB) names.push(...cols('b'),'net_b_minus_a');
+    const lines=items.map(({key,A,B,delta})=>{
+      const row=[label(key),...cells(A)];
+      if(withB) row.push(...cells(B),delta);
+      return row.join(';');
+    });
+    return [names.join(';'),...lines].join('\r\n')+'\r\n';
+  }
   function exportTrades(rows){
     const names=['start','end','symbol','side','volume','open','close','reason','gross','commission','swap','fee','costs','net'];
     return [names.join(';'), ...rows.map(r=>names.map(k=>r[k]).join(';'))].join('\r\n')+'\r\n';
   }
-  return {parse,decode,stats,filter,groups,exportTrades,header};
+  return {parse,decode,stats,filter,groups,exportTrades,header,
+    maxBytes,costScenario,comparable,compareGroups,exportGroups,modes};
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=QR;

@@ -1,17 +1,45 @@
 # QuantRegime Backtest for MT5
 
-**Run a crossover example in the MetaTrader 5 Strategy Tester and audit closed trades offline.** Compare two runs, inspect fees, or use the report reader with an existing MT5 test. No broker login, server or upload is needed to view the data.
+Audit MetaTrader 5 Strategy Tester reports without uploading them. Compare two runs, isolate trading costs, or check net profit from a terminal. The viewer, CLI and tests use the same calculation code.
 
-**Português** · [Instalação, uso e validação](docs/GUIA-PT.md) · [Formato e limitações](docs/FORMAT.md) · [MIT](LICENSE)
+[Download ZIP](https://github.com/celsinhu/QuantRegime-Backtest-MT5/archive/refs/heads/main.zip) · [Guia em português](docs/GUIA-PT.md) · [CLI and file format](docs/FORMAT.md) · [Changes](CHANGELOG.md) · [MIT](LICENSE)
 
-## Try the viewer in one minute
+![Synthetic cost example. Adding 6 USD per closed lot to 12 lots lowers net P&L by 72 USD.](docs/comparison.svg)
 
-1. Download the repository with **Code → Download ZIP** and extract it.
-2. Open **QuantRegime.html** locally in a modern desktop browser. The first screen uses 120 synthetic positions. The fixture should show a net change of +1,344.40 on a starting balance of 10,000. It is a parser test, not strategy performance.
-3. **Abrir teste A** loads a single-run CSV or a compatible detailed MT5 tester HTML report. **Comparar com B** overlays a second run. Opening a new A clears B. **Restaurar exemplo** discards both imports.
-4. Use the drop-downs for symbol, side and exit month. Switch between closed balance and drawdown. The breakdown and downloadable trade list refer to A. The interface is in Brazilian Portuguese.
+## Reproduce the chart in one minute
 
-The viewer is a single offline file. It requires JavaScript, reads files in memory and has no external libraries, analytics or network calls. Keep real reports private. They can contain identifiers and trading information.
+1. Extract the ZIP and open **QuantRegime.html** locally in a modern browser. The viewer is in Brazilian Portuguese. It starts with 120 invented positions, each 0.1 lot.
+2. Click **Simular custos**, keep **6** and select **Criar cenário B**. The model charges an extra USD 6 per closed lot. The fills stay fixed, so the added cost is 120 × 0.1 × 6 = **USD 72**. You should see these results.
+
+| Synthetic example | A · Original | B · Extra cost |
+| --- | ---: | ---: |
+| Net change (USD) | 1,344.40 | 1,272.40 |
+| Costs including both legs (USD) | −84.00 | −156.00 |
+| Max closed-balance drawdown (USD) | 759.90 | 772.50 |
+| Winning positions | 62 of 120 | 62 of 120 |
+
+3. Choose **Dia da semana** to compare weekdays. Each weekday has 24 positions and a net difference of −14.40. Select **Resumo CSV** for only the group totals. These numbers test the calculation. They do not measure the example EA’s performance.
+
+## Inspect your own runs
+
+- Choose or drop a QRBT1 CSV or [compatible detailed MT5 HTML report](docs/FORMAT.md#mt5-tester-html-compatibility) on **Abrir teste A**. Load another on **Comparar com B**. Importing a fresh A clears B. **Restaurar exemplo** discards both imports.
+- Filter both runs by symbol, side and closing month. Compare by exit month, entry weekday or hour, direction, instrument or exit reason. The **B − A** column stays blank in CSV when a group is missing or currencies cannot be verified.
+- Switch between closed balance and drawdown. The detailed trade table and **Salvar operações em CSV** refer to A. Unlike the aggregate export, the detailed export includes timestamps, prices and volumes. Treat both as private.
+- Review reconciliation warnings before comparing runs. Position-level balance omits intratrade moves. The optional MT5 equity drawdown represents a different measure.
+
+The viewer runs from a single HTML file, with JavaScript enabled. It processes reports in browser memory and has no external scripts, analytics or network calls. No login, build step or edits to a trading robot are needed to view a supported HTML report.
+
+## Run from a terminal
+
+Use Node.js 20 or newer. No package installation or MT5 connection is required.
+
+```sh
+node tools/audit.js examples/demo.csv
+node tools/audit.js examples/demo.csv --cost 6 --group day --csv
+node tools/audit.js examples/demo.csv examples/demo.csv --group month
+```
+
+The second example reproduces the weekday comparison. The last one is a control comparing the fixture with itself. Exit status 2 means the reconstructed net differs from the report by more than 0.005. See the [CLI reference](docs/FORMAT.md#command-line).
 
 ## Run the MT5 example
 
@@ -57,18 +85,16 @@ double OnTester()
 
 ## Verification
 
-From the repository root, using Node.js 20+, Python 3.10+ and g++ with C++17 support, run the following commands. No package installation is required.
+Run this from the repository root with Node.js 20+, Python 3.10+ and g++ with C++17 support.
 
 ```sh
-python3 tools/build.py
-node --test tests/audit.test.js tests/view.test.js
-python3 tests/native.py
+python3 tools/check.py
 ```
 
-The first command rebuilds the standalone viewer and synthetic fixture. Node tests exercise parsing, metrics and UI behavior with a small DOM substitute. The Python harness builds a C++ adaptation of the MQL source using platform test doubles. It checks control flow and passes exported rows directly into the JS reader. These checks cannot establish MetaEditor compatibility, broker fills or execution quality.
+The command checks the Git index when present, reproduces the viewer, data and chart in a temporary directory, runs the Node tests and checks the MQL control flow with C++ test doubles. It requires no package downloads. To intentionally rebuild after editing the source, run `python3 tools/build.py` followed by `node tools/preview.js`. The sample generator overwrites only the generated fixture and viewer. Keep your reports elsewhere.
 
-**Native validation status for 1.0** · Compilation and a real tester run still need confirmation in MT5. Compile the EA and [QR_SelfTest.mq5](MQL5/Scripts/QuantRegime/QR_SelfTest.mq5). Run the script on a chart and check for **11 checks | failures=0** in Experts. Run the EA in the tester, compare net results with the viewer and check warnings. See the [manual checklist](docs/GUIA-PT.md#validação-no-mt5).
+**MT5 validation status** · Compilation and a real tester run still need confirmation in MT5. Compile the EA and [QR_SelfTest.mq5](MQL5/Scripts/QuantRegime/QR_SelfTest.mq5). Run the script on a chart and check for **11 checks | failures=0** in Experts. Run the EA in the tester, compare net results with the viewer and check warnings. See the [manual checklist](docs/GUIA-PT.md#validação-no-mt5).
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). This independent research tool ships only an illustrative strategy and invented data. Historical results do not establish future returns. MetaTrader and MQL5 are trademarks of their respective owner.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for ways to reproduce bugs with invented data. This independent research tool ships only an illustrative strategy and invented data. Historical results do not establish future returns. MetaTrader and MQL5 are trademarks of their respective owner.

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 388" role="img" aria-labelledby="title desc">
+<title id="title">QuantRegime · Cost sensitivity</title>
+<desc id="desc">Synthetic balance after closed positions and a monthly comparison for the same fills with an additional fee.</desc>
+<rect width="1040" height="388" rx="16" fill="#102631"/>
+<g font-family="Arial, Helvetica, sans-serif" font-variant-numeric="tabular-nums">
+<text x="32" y="40" font-size="24" font-weight="700" text-anchor="start" fill="#ecf5f6">QuantRegime</text>
+<text x="213" y="39" font-size="14" font-weight="700" text-anchor="start" fill="#b4cbd2">MT5    /    COST SENSITIVITY</text>
+<text x="1008" y="39" font-size="14" font-weight="700" text-anchor="end" fill="#69efd0">SYNTHETIC DATA     ·     USD</text>
+<path d="M32 60H1008" stroke="#34505a"/>
+<text x="32" y="92" font-size="15" font-weight="600" text-anchor="start" fill="#69efd0">Net  A</text>
+<text x="32" y="127" font-size="27" font-weight="700" text-anchor="start" fill="#ecf5f6">1,344.40</text>
+<text x="213" y="92" font-size="15" font-weight="600" text-anchor="start" fill="#9bbaff">Simulated net  B</text>
+<text x="213" y="127" font-size="27" font-weight="700" text-anchor="start" fill="#ecf5f6">1,272.40</text>
+<text x="438" y="92" font-size="15" font-weight="600" text-anchor="start" fill="#b4cbd2">Difference</text>
+<text x="438" y="127" font-size="27" font-weight="700" text-anchor="start" fill="#ffac99">-72.00</text>
+<path d="M94 308H610" stroke="#34505a"/>
+<text x="84" y="313" font-size="14" font-weight="400" text-anchor="end" fill="#b4cbd2">9,000</text>
+<path d="M94 278.8H610" stroke="#34505a"/>
+<text x="84" y="283.8" font-size="14" font-weight="400" text-anchor="end" fill="#b4cbd2">9,500</text>
+<path d="M94 249.6H610" stroke="#34505a"/>
+<text x="84" y="254.6" font-size="14" font-weight="400" text-anchor="end" fill="#b4cbd2">10,000</text>
+<path d="M94 220.4H610" stroke="#34505a"/>
+<text x="84" y="225.4" font-size="14" font-weight="400" text-anchor="end" fill="#b4cbd2">10,500</text>
+<path d="M94 191.2H610" stroke="#34505a"/>
+<text x="84" y="196.2" font-size="14" font-weight="400" text-anchor="end" fill="#b4cbd2">11,000</text>
+<path d="M94 162H610" stroke="#34505a"/>
+<text x="84" y="167" font-size="14" font-weight="400" text-anchor="end" fill="#b4cbd2">11,500</text>
+<polyline points="94.0,249.6 98.3,254.7 102.6,251.7 106.9,244.7 111.2,247.6 115.5,241.3 119.8,236.2 124.1,239.7 128.4,235.5 132.7,240.7 137.0,243.1 141.3,246.8 145.6,252 149.9,246.7 154.2,249 158.5,246.3 162.8,241.2 167.1,243.7 171.4,239.7 175.7,234 180.0,238.8 184.3,241.1 188.6,243.5 192.9,246 197.2,239 201.5,243.6 205.8,248.7 210.1,241.1 214.4,243.8 218.7,248.1 223.0,252.3 227.3,255 231.6,259.5 235.9,262.9 240.2,268.6 244.5,273.1 248.8,277.6 253.1,273.4 257.4,270.6 261.7,274.8 266.0,279.2 270.3,275.6 274.6,268 278.9,270.5 283.2,263.7 287.5,259.7 291.8,257.1 296.1,254.5 300.4,248.1 304.7,253.3 309.0,258.3 313.3,252.8 317.6,256.6 321.9,259.1 326.2,251.5 330.5,246.4 334.8,239 339.1,231.5 343.4,237.3 347.7,230.5 352.0,232.9 356.3,229.1 360.6,226.6 364.9,232.3 369.2,228.5 373.5,226.2 377.8,224 382.1,228.8 386.4,221.4 390.7,216 395.0,209.2 399.3,205.6 403.6,198 407.9,193.5 412.2,189.6 416.5,195.5 420.8,200.2 425.1,203.2 429.4,198.1 433.7,194.5 438.0,190.3 442.3,187.2 446.6,192.6 450.9,196.5 455.2,200.4 459.5,204.9 463.8,199.4 468.1,204.4 472.4,209.9 476.7,213.8 481.0,208.7 485.3,212.1 489.6,216 493.9,220.5 498.2,217 502.5,219.7 506.8,215.9 511.1,219.2 515.4,214.8 519.7,220.1 524.0,225.1 528.3,219.7 532.6,212 536.9,216 541.2,209.1 545.5,202.2 549.8,199.7 554.1,204.4 558.4,197.5 562.7,192.4 567.0,197.3 571.3,191.1 575.6,188.7 579.9,183.8 584.2,179.1 588.5,181.7 592.8,177.6 597.1,172.8 601.4,177.1 605.7,170.9 610.0,175.3" stroke="#9bbaff" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+<polyline points="94.0,249.6 98.3,254.6 102.6,251.6 106.9,244.5 111.2,247.5 115.5,241.1 119.8,236 124.1,239.4 128.4,235.2 132.7,240.4 137.0,242.7 141.3,246.4 145.6,251.6 149.9,246.2 154.2,248.5 158.5,245.8 162.8,240.6 167.1,243.1 171.4,239 175.7,233.4 180.0,238.1 184.3,240.3 188.6,242.8 192.9,245.2 197.2,238.1 201.5,242.7 205.8,247.8 210.1,240.1 214.4,242.8 218.7,247.1 223.0,251.2 227.3,254 231.6,258.4 235.9,261.7 240.2,267.4 244.5,271.9 248.8,276.3 253.1,272.1 257.4,269.3 261.7,273.4 266.0,277.8 270.3,274.2 274.6,266.5 278.9,269 283.2,262.2 287.5,258.2 291.8,255.5 296.1,252.9 300.4,246.4 304.7,251.6 309.0,256.5 313.3,251 317.6,254.8 321.9,257.2 326.2,249.6 330.5,244.5 334.8,237 339.1,229.5 343.4,235.3 347.7,228.4 352.0,230.8 356.3,226.9 360.6,224.4 364.9,230.1 369.2,226.3 373.5,223.9 377.8,221.7 382.1,226.5 386.4,219 390.7,213.5 395.0,206.7 399.3,203.1 403.6,195.5 407.9,190.9 412.2,187 416.5,192.9 420.8,197.6 425.1,200.5 429.4,195.4 433.7,191.7 438.0,187.5 442.3,184.4 446.6,189.8 450.9,193.6 455.2,197.4 459.5,201.9 463.8,196.4 468.1,201.4 472.4,206.9 476.7,210.7 481.0,205.5 485.3,208.9 489.6,212.8 493.9,217.3 498.2,213.7 502.5,216.4 506.8,212.5 511.1,215.8 515.4,211.4 519.7,216.6 524.0,221.6 528.3,216.1 532.6,208.4 536.9,212.4 541.2,205.5 545.5,198.5 549.8,195.9 554.1,200.6 558.4,193.7 562.7,188.6 567.0,193.4 571.3,187.2 575.6,184.8 579.9,179.8 584.2,175.1 588.5,177.6 592.8,173.6 597.1,168.7 601.4,172.9 605.7,166.7 610.0,171.1" stroke="#69efd0" stroke-width="2.3" stroke-linejoin="round" fill="none"/>
+<text x="32" y="353" font-size="15" font-weight="400" text-anchor="start" fill="#b4cbd2">Balance after 120 closed positions</text>
+<text x="660" y="92" font-size="15" font-weight="600" text-anchor="start" fill="#b4cbd2">Month</text>
+<text x="854" y="92" font-size="15" font-weight="600" text-anchor="end" fill="#69efd0">Net  A</text>
+<text x="1008" y="92" font-size="15" font-weight="600" text-anchor="end" fill="#9bbaff">Net  B</text>
+<path d="M660 105H1008" stroke="#34505a"/>
+<text x="660" y="127" font-size="15" font-weight="400" text-anchor="start" fill="#b4cbd2">2025-01</text>
+<text x="854" y="127" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">197.60</text>
+<text x="1008" y="127" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">185.60</text>
+<path d="M660 140H1008" stroke="#34505a"/>
+<text x="660" y="162" font-size="15" font-weight="400" text-anchor="start" fill="#b4cbd2">2025-02</text>
+<text x="854" y="162" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">-679.70</text>
+<text x="1008" y="162" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">-691.70</text>
+<path d="M660 175H1008" stroke="#34505a"/>
+<text x="660" y="197" font-size="15" font-weight="400" text-anchor="start" fill="#b4cbd2">2025-03</text>
+<text x="854" y="197" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">870.20</text>
+<text x="1008" y="197" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">857.60</text>
+<path d="M660 210H1008" stroke="#34505a"/>
+<text x="660" y="232" font-size="15" font-weight="400" text-anchor="start" fill="#b4cbd2">2025-04</text>
+<text x="854" y="232" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">571.00</text>
+<text x="1008" y="232" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">557.80</text>
+<path d="M660 245H1008" stroke="#34505a"/>
+<text x="660" y="267" font-size="15" font-weight="400" text-anchor="start" fill="#b4cbd2">2025-05</text>
+<text x="854" y="267" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">-83.60</text>
+<text x="1008" y="267" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">-96.80</text>
+<path d="M660 280H1008" stroke="#34505a"/>
+<text x="660" y="302" font-size="15" font-weight="400" text-anchor="start" fill="#b4cbd2">2025-06</text>
+<text x="854" y="302" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">468.90</text>
+<text x="1008" y="302" font-size="16" font-weight="600" text-anchor="end" fill="#ecf5f6">459.90</text>
+<text x="660" y="353" font-size="15" font-weight="400" text-anchor="start" fill="#b4cbd2">B adds USD 6.00 per closed lot.</text>
+</g>
+</svg>

@@ -1,8 +1,7 @@
 # Keep generated terminal files, reports, personal files and presets out of commits.
-*.ex5
-*.ex4
-*.set
-*.ini
+*.[eE][xX][45]
+*.[sS][eE][tT]
+*.[iI][nN][iI]
 *.log
 *.tst
 *.fxt
@@ -14,12 +13,10 @@
 *.bin
 *.xlsx
 *.xml
-*.htm
-*.html
+*.[hH][tT][mM]
+*.[hH][tT][mM][lL]
 !QuantRegime.html
 !viewer/template.html
-*.csv
-!examples/demo.csv
 *.zip
 *.part
 *.pem
@@ -34,3 +31,28 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Only the reviewed classroom example belongs in version control.
+*.[mM][qQ][45]
+*.[mM][qQ][hH]
+!MQL5/Experts/QuantRegime/QR_Backtest.mq5
+!MQL5/Include/QuantRegime/Signal.mqh
+!MQL5/Include/QuantRegime/TesterExport.mqh
+!MQL5/Scripts/QuantRegime/QR_SelfTest.mq5
+*.[cC][sS][vV]
+!examples/demo.csv
+*.tsv
+*.xls
+*.pdf
+*.dll
+*.exe
+*.jsonl
+*.sqlite*
+*.db
+*.rar
+*.7z
+*.tar*
+*.pfx
+*.p12
+*.bak
+*.mqproj

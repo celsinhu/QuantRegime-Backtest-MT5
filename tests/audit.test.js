@@ -103,3 +103,9 @@ test('shipped single-file viewer matches source and fixture',()=>{
   for(const x of ['viewer/view.js','viewer/audit.js','examples/demo.csv']) assert(h.includes(load(x)));
   assert(!/<script[^>]+src=|fetch\(|XMLHttpRequest|localStorage|new WebSocket/.test(h));
 });
+test('malformed deal dates cannot silently remove complete HTML trades',()=>{
+  assert.throws(()=>QR.parse(html(en).replaceAll('2025.01.10','10/01/2025')),/Data inválida/);
+});
+test('rejects an oversized buffer before decoding',()=>{
+  assert.throws(()=>QR.decode(new ArrayBuffer(QR.maxBytes+1)),/32 MiB/);
+});

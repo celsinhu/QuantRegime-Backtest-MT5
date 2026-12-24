@@ -41,7 +41,7 @@ h2{font-size:16px;letter-spacing:-.32px}
 .filters select,.small{padding-top:7px;padding-bottom:7px;font-size:12px}
 #info{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #info span:not(.badge){color:var(--muted);font-weight:500}
-.cards,.amplitudes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 14px}
 .card,.panel,details{background:white;border:1px solid var(--line);border-radius:12px;min-width:0;box-shadow:0 1px 2px #10263104}
 .card{padding:16px 18px}
 .card>span{display:block;color:var(--muted);font-weight:600;font-size:12px}
@@ -58,6 +58,7 @@ h2{font-size:16px;letter-spacing:-.32px}
 #legend{display:flex;gap:16px;flex-wrap:wrap;min-height:20px;margin-top:9px}
 #legend span{display:flex;align-items:center;gap:6px}
 #legend span:before{content:"";display:inline-block;width:15px;height:3px;background:var(--green);border-radius:1px}
+#legend.falling span:first-child:before{background:#bf503d}
 #legend span+span:before{background:var(--blue)}
 #bins{max-height:265px;overflow:auto;margin-top:14px}
 .bin{display:grid;grid-template-columns:54px minmax(45px,1fr) 82px 50px;gap:8px;align-items:center;font-size:12px;min-height:34px}
@@ -84,23 +85,61 @@ summary{font-weight:600;cursor:pointer}
 details p{margin:8px 0;max-width:90ch}
 footer{display:flex;justify-content:space-between;margin:0 auto 28px;flex-wrap:wrap;gap:8px}
 [hidden]{display:none!important}
+.btn.drag{outline:3px dashed var(--green);outline-offset:4px}
+.intro p,.sub,small,.filters select,.small,.card>span,.toggle button{font-size:13px}
+.intro p{max-width:62ch}
+.intro .actions{gap:10px}
+.sim{border-color:#b8c9ed;color:#32549e}
+.scenario{background:#f7faff;border:1px solid #cbd9ee;padding:15px 18px;border-radius:10px;margin:0 0 16px}
+.scenario input{width:10em;border:1px solid #97adb9;border-radius:6px;padding:9px;font:inherit;color:var(--ink)}
+.scenario .sub{margin:4px 0 10px}
+.scenario label{font-weight:600}
+#simHelp,#impact{font-size:13px}
+#impact{color:#314b62;padding-top:12px}
+#impact strong{display:inline-block;padding:0 4px}
+.bin{grid-template-columns:64px minmax(45px,1fr) 85px 48px}
+.bin div:first-child{overflow-wrap:anywhere}
+#bins.compareBins{margin-top:6px}
+.compareBins table{font-size:13px;margin:0}
+.compareBins thead{position:sticky;top:0}
+.compareBins th,.compareBins td{padding:8px 6px;text-align:right}
+.compareBins th:first-child,.compareBins td:first-child{text-align:left}
+.compareBins td small{display:block;font-size:12px}
+.compareBins td b{font-weight:600}
+.groupFoot{gap:8px;margin-top:12px}
+.groupFoot button{padding:5px 9px}
+.groupFoot .sub{font-size:12px}
+.main.comparing{grid-template-columns:minmax(0,1.4fr) minmax(410px,1fr)}
+@media(max-width:1000px){.main.comparing{grid-template-columns:1fr}}
+@media(max-width:520px){.intro .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.sim{grid-column:1/-1}.compareBins td,.compareBins th{padding:7px 3px}.compareBins td small{font-size:11px}.compareBins table{font-size:12px}.scenario input{width:100%}.scenario label{width:100%}}
 @media(max-width:1000px){.main{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding:0 3%}}
-@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card:first-child{grid-column:1/3}.card{padding:12px}.panel{padding:14px 12px}.links span,.brand small{display:none}.intro{margin-top:20px}.filters{gap:5px}select{max-width:148px;padding-left:8px}.bin{grid-template-columns:49px 1fr 77px 44px;gap:5px}#plot{height:222px}.actions{gap:6px}.actions>*{font-size:12px;padding:9px 10px}}
+@media(min-width:601px) and (max-width:1000px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.card{grid-column:span 2}.card:nth-child(n+4){grid-column:span 3}}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card:first-child{grid-column:1/3}.card{padding:12px}.panel{padding:14px 12px}.links span,.brand small{display:none}.intro{margin-top:20px}.filters{gap:5px;width:100%}.filters select{flex:1;min-width:138px;max-width:none}select{max-width:148px;padding-left:8px}.bin{grid-template-columns:49px minmax(44px,1fr) 77px 44px;gap:5px}#plot{height:222px}.actions{gap:6px}.actions>*{font-size:12px;padding:9px 10px}}
 @media print{.actions,.filters,.links,details,#pager,#download,#reset,.toggle{display:none}.main{display:block}.panel{break-inside:avoid}.wrap{max-width:none;padding:0}.cards{grid-template-columns:repeat(5,1fr)}.card{padding:8px}.card b{font-size:19px}.scroll{overflow:visible}table{font-size:10px}th,td{padding:6px}body{background:white}}
+@media print{.scenario,.groupFoot button,#remove,#pager{display:none}.main.comparing{display:block}#bins{max-height:none;overflow:visible}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 22V11l11-6 11 6v11l-11 6-11-6Z" stroke="#63e9c8" stroke-width="3"/><path d="M9 18l5-5 5 5 4-5m-4 9 10 6" stroke="#fff" stroke-width="2.5"/></svg>QuantRegime <small>MT5 / 1.0</small></div>
+<div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 22V11l11-6 11 6v11l-11 6-11-6Z" stroke="#63e9c8" stroke-width="3"/><path d="M9 18l5-5 5 5 4-5m-4 9 10 6" stroke="#fff" stroke-width="2.5"/></svg>QuantRegime <small>MT5 / 1.1</small></div>
 <div class="links"><span>Processamento local</span><button id="reset">Restaurar exemplo</button></div>
 </div></header>
 <main class="wrap">
-<div class="intro flex"><div><h1>Análise de backtest</h1><p>Importe o CSV do QuantRegime ou o relatório detalhado do MT5 em HTML.</p></div>
+<div class="intro flex"><div><h1>Análise de backtest</h1><p>Escolha ou arraste um CSV QRBT1 ou HTML do MT5 para A ou B.</p></div>
 <div class="actions">
-<label class="btn primary"><span aria-hidden="true">↑</span> Abrir teste A<input id="loadA" type="file" accept=".csv,.html,.htm"></label>
-<label class="btn"><span aria-hidden="true">+</span> Comparar com B<input id="loadB" type="file" accept=".csv,.html,.htm"></label>
+<label id="zoneA" class="btn primary">Abrir teste A<input id="loadA" type="file" accept=".csv,.html,.htm"></label>
+<label id="zoneB" class="btn">Comparar com B<input id="loadB" type="file" accept=".csv,.html,.htm"></label>
+<button id="simToggle" class="sim" aria-expanded="false" aria-controls="simBox">Simular custos</button>
 </div></div>
 <noscript>Abra este arquivo no Chrome, Edge ou Firefox com JavaScript habilitado.</noscript>
+<section id="simBox" class="scenario" hidden>
+<h2>Custo adicional por lote</h2>
+<p id="simHelp" class="sub">O cenário B mantém os preços e volumes de A. O custo extra incide uma vez por lote encerrado, além dos custos do arquivo.</p>
+<div class="actions"><label id="costLabel" for="cost">Custo por lote</label>
+<input id="cost" type="text" value="6" inputmode="decimal" maxlength="18" aria-describedby="simHelp" autocomplete="off">
+<button id="simulate" class="primary">Criar cenário B</button>
+<button id="cancelSim">Cancelar</button></div>
+</section>
 <div id="error" class="note" role="alert" hidden></div>
 <div id="warning" class="note" role="status" hidden></div>
 <div class="bar flex"><div id="info"></div><div class="filters">
@@ -108,15 +147,17 @@ footer{display:flex;justify-content:space-between;margin:0 auto 28px;flex-wrap:w
 <select id="side" aria-label="Direção"><option value="">Compra e venda</option><option value="BUY">Só compras</option><option value="SELL">Só vendas</option></select>
 <select id="month" aria-label="Mês de saída"></select></div></div>
 <div id="cards" class="cards"></div>
-<section id="comparison" class="panel" hidden><div class="flex"><h2>Comparação dos testes</h2><button class="small" id="remove">Remover B</button></div>
-<div class="scroll"><table><thead><tr><th>Teste</th><th>Período das saídas</th><th>Inicial</th><th>Operações</th><th>Acerto</th><th>Resultado</th><th>Retorno</th><th>Fator de lucro</th><th>DD máx.</th></tr></thead><tbody id="runs"></tbody></table></div></section>
-<div class="main">
-<section class="panel"><div class="flex"><h2 id="chartName">Saldo por operação</h2><div class="toggle"><button class="active" id="bal">Saldo</button><button id="drop">Drawdown</button></div></div>
+<section id="comparison" class="panel" hidden><div class="flex"><h2 id="compareTitle">Comparação dos testes</h2><button class="small" id="remove">Remover B</button></div>
+<div class="scroll"><table aria-label="Totais de A e B"><thead><tr><th>Teste</th><th>Período das saídas</th><th>Inicial</th><th>Operações</th><th>Acerto</th><th>Resultado</th><th>Custos</th><th>Retorno</th><th>Fator de lucro</th><th>DD máx.</th></tr></thead><tbody id="runs"></tbody></table></div>
+<div id="impact" role="status"></div></section>
+<div class="main" id="panels">
+<section class="panel"><div class="flex"><h2 id="chartName">Saldo por operação</h2><div class="toggle"><button class="active" id="bal" aria-pressed="true">Saldo</button><button id="drop" aria-pressed="false">Drawdown</button></div></div>
 <div id="plot"><svg id="chart" role="img" aria-label="Saldo após cada posição encerrada"></svg><div id="tip" hidden></div></div>
 <div class="sub" id="legend"></div></section>
-<section class="panel"><div class="flex"><h2>Resultado de A</h2>
-<select id="group" aria-label="Agrupar resultados"><option value="month">Por mês</option><option value="day">Dia da semana</option><option value="hour">Hora de entrada</option><option value="side">Direção</option></select></div>
-<div id="bins"></div><p id="basis" class="sub"></p></section>
+<section class="panel"><div class="flex"><h2 id="groupTitle">Resultado de A</h2>
+<select id="group" aria-label="Agrupar resultados"><option value="month">Por mês</option><option value="day">Dia da semana</option><option value="hour">Hora de entrada</option><option value="side">Direção</option><option value="symbol">Ativo</option><option value="reason">Motivo da saída</option></select></div>
+<div id="bins" tabindex="0" role="region" aria-labelledby="groupTitle"></div>
+<div class="flex groupFoot"><p id="basis" class="sub"></p><button id="summary" class="small">Resumo CSV</button></div></section>
 </div>
 <div id="checks" class="sub"></div>
 <section class="panel"><div class="flex"><div><h2>Operações de A</h2><div class="sub">Ordem de encerramento · horários do servidor</div></div>
@@ -128,7 +169,8 @@ footer{display:flex;justify-content:space-between;margin:0 auto 28px;flex-wrap:w
 <p>Uma operação abrange todas as execuções até o fechamento da posição. O resultado inclui comissão, swap e taxas das duas pontas. O spread já está nos preços de execução. A taxa de acerto inclui operações zeradas no total. O fator de lucro divide ganhos líquidos pela soma absoluta das perdas líquidas.</p>
 <p>O drawdown do gráfico mede a queda desde o maior saldo após os fechamentos, incluindo o depósito inicial. As maiores quedas monetária e percentual podem ocorrer em datas diferentes. O DD de patrimônio do MT5 inclui oscilações com posições em aberto e só é exibido para o teste completo quando informado no CSV.</p>
 <p>Os filtros recalculam a curva a partir do depósito inicial. A comparação usa a ordem dos fechamentos, não o calendário. Em relatórios HTML, u.m. indica a moeda da conta. Compare apenas testes na mesma moeda. O arquivo de operações baixado é um resumo e não pode ser reimportado como QRBT1.</p>
-<p>Nenhum arquivo é enviado pelo painel. Mantenha relatórios, resultados e parâmetros privados fora do repositório. Recarregue a página para apagar a sessão.</p></details>
+<p>Em A × B, cada coluna exibe o resultado líquido e, abaixo, a quantidade de operações e a taxa de acerto. A diferença é B menos A. Um traço indica ausência de dados ou de moeda confirmada. O cenário de custos usa as mesmas operações de A e substitui B somente ao confirmar. O gráfico usa o saldo após cada fechamento.</p>
+<p>O resumo CSV inclui somente os grupos e seus totais. Mesmo um resumo pode revelar resultados, ativos ou padrões de horário. Nenhum arquivo é enviado pelo painel. Mantenha os dados reais fora do repositório. Recarregue a página para apagar a sessão.</p></details>
 <footer><span>QuantRegime Backtest · MIT</span><span>Exemplos sintéticos servem apenas para testar o painel.</span></footer>
 </main>
 <script>

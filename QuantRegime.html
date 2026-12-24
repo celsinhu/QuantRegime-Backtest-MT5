@@ -41,7 +41,7 @@ h2{font-size:16px;letter-spacing:-.32px}
 .filters select,.small{padding-top:7px;padding-bottom:7px;font-size:12px}
 #info{font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #info span:not(.badge){color:var(--muted);font-weight:500}
-.cards,.amplitudes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.cards{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:0 0 14px}
 .card,.panel,details{background:white;border:1px solid var(--line);border-radius:12px;min-width:0;box-shadow:0 1px 2px #10263104}
 .card{padding:16px 18px}
 .card>span{display:block;color:var(--muted);font-weight:600;font-size:12px}
@@ -58,6 +58,7 @@ h2{font-size:16px;letter-spacing:-.32px}
 #legend{display:flex;gap:16px;flex-wrap:wrap;min-height:20px;margin-top:9px}
 #legend span{display:flex;align-items:center;gap:6px}
 #legend span:before{content:"";display:inline-block;width:15px;height:3px;background:var(--green);border-radius:1px}
+#legend.falling span:first-child:before{background:#bf503d}
 #legend span+span:before{background:var(--blue)}
 #bins{max-height:265px;overflow:auto;margin-top:14px}
 .bin{display:grid;grid-template-columns:54px minmax(45px,1fr) 82px 50px;gap:8px;align-items:center;font-size:12px;min-height:34px}
@@ -84,23 +85,61 @@ summary{font-weight:600;cursor:pointer}
 details p{margin:8px 0;max-width:90ch}
 footer{display:flex;justify-content:space-between;margin:0 auto 28px;flex-wrap:wrap;gap:8px}
 [hidden]{display:none!important}
+.btn.drag{outline:3px dashed var(--green);outline-offset:4px}
+.intro p,.sub,small,.filters select,.small,.card>span,.toggle button{font-size:13px}
+.intro p{max-width:62ch}
+.intro .actions{gap:10px}
+.sim{border-color:#b8c9ed;color:#32549e}
+.scenario{background:#f7faff;border:1px solid #cbd9ee;padding:15px 18px;border-radius:10px;margin:0 0 16px}
+.scenario input{width:10em;border:1px solid #97adb9;border-radius:6px;padding:9px;font:inherit;color:var(--ink)}
+.scenario .sub{margin:4px 0 10px}
+.scenario label{font-weight:600}
+#simHelp,#impact{font-size:13px}
+#impact{color:#314b62;padding-top:12px}
+#impact strong{display:inline-block;padding:0 4px}
+.bin{grid-template-columns:64px minmax(45px,1fr) 85px 48px}
+.bin div:first-child{overflow-wrap:anywhere}
+#bins.compareBins{margin-top:6px}
+.compareBins table{font-size:13px;margin:0}
+.compareBins thead{position:sticky;top:0}
+.compareBins th,.compareBins td{padding:8px 6px;text-align:right}
+.compareBins th:first-child,.compareBins td:first-child{text-align:left}
+.compareBins td small{display:block;font-size:12px}
+.compareBins td b{font-weight:600}
+.groupFoot{gap:8px;margin-top:12px}
+.groupFoot button{padding:5px 9px}
+.groupFoot .sub{font-size:12px}
+.main.comparing{grid-template-columns:minmax(0,1.4fr) minmax(410px,1fr)}
+@media(max-width:1000px){.main.comparing{grid-template-columns:1fr}}
+@media(max-width:520px){.intro .actions{width:100%;display:grid;grid-template-columns:1fr 1fr}.sim{grid-column:1/-1}.compareBins td,.compareBins th{padding:7px 3px}.compareBins td small{font-size:11px}.compareBins table{font-size:12px}.scenario input{width:100%}.scenario label{width:100%}}
 @media(max-width:1000px){.main{grid-template-columns:1fr}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.wrap{padding:0 3%}}
-@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card:first-child{grid-column:1/3}.card{padding:12px}.panel{padding:14px 12px}.links span,.brand small{display:none}.intro{margin-top:20px}.filters{gap:5px}select{max-width:148px;padding-left:8px}.bin{grid-template-columns:49px 1fr 77px 44px;gap:5px}#plot{height:222px}.actions{gap:6px}.actions>*{font-size:12px;padding:9px 10px}}
+@media(min-width:601px) and (max-width:1000px){.cards{grid-template-columns:repeat(6,minmax(0,1fr))}.card{grid-column:span 2}.card:nth-child(n+4){grid-column:span 3}}
+@media(max-width:600px){.cards{grid-template-columns:1fr 1fr;gap:8px}.card:first-child{grid-column:1/3}.card{padding:12px}.panel{padding:14px 12px}.links span,.brand small{display:none}.intro{margin-top:20px}.filters{gap:5px;width:100%}.filters select{flex:1;min-width:138px;max-width:none}select{max-width:148px;padding-left:8px}.bin{grid-template-columns:49px minmax(44px,1fr) 77px 44px;gap:5px}#plot{height:222px}.actions{gap:6px}.actions>*{font-size:12px;padding:9px 10px}}
 @media print{.actions,.filters,.links,details,#pager,#download,#reset,.toggle{display:none}.main{display:block}.panel{break-inside:avoid}.wrap{max-width:none;padding:0}.cards{grid-template-columns:repeat(5,1fr)}.card{padding:8px}.card b{font-size:19px}.scroll{overflow:visible}table{font-size:10px}th,td{padding:6px}body{background:white}}
+@media print{.scenario,.groupFoot button,#remove,#pager{display:none}.main.comparing{display:block}#bins{max-height:none;overflow:visible}}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-<div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 22V11l11-6 11 6v11l-11 6-11-6Z" stroke="#63e9c8" stroke-width="3"/><path d="M9 18l5-5 5 5 4-5m-4 9 10 6" stroke="#fff" stroke-width="2.5"/></svg>QuantRegime <small>MT5 / 1.0</small></div>
+<div class="brand"><svg width="29" height="29" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M4 22V11l11-6 11 6v11l-11 6-11-6Z" stroke="#63e9c8" stroke-width="3"/><path d="M9 18l5-5 5 5 4-5m-4 9 10 6" stroke="#fff" stroke-width="2.5"/></svg>QuantRegime <small>MT5 / 1.1</small></div>
 <div class="links"><span>Processamento local</span><button id="reset">Restaurar exemplo</button></div>
 </div></header>
 <main class="wrap">
-<div class="intro flex"><div><h1>Análise de backtest</h1><p>Importe o CSV do QuantRegime ou o relatório detalhado do MT5 em HTML.</p></div>
+<div class="intro flex"><div><h1>Análise de backtest</h1><p>Escolha ou arraste um CSV QRBT1 ou HTML do MT5 para A ou B.</p></div>
 <div class="actions">
-<label class="btn primary"><span aria-hidden="true">↑</span> Abrir teste A<input id="loadA" type="file" accept=".csv,.html,.htm"></label>
-<label class="btn"><span aria-hidden="true">+</span> Comparar com B<input id="loadB" type="file" accept=".csv,.html,.htm"></label>
+<label id="zoneA" class="btn primary">Abrir teste A<input id="loadA" type="file" accept=".csv,.html,.htm"></label>
+<label id="zoneB" class="btn">Comparar com B<input id="loadB" type="file" accept=".csv,.html,.htm"></label>
+<button id="simToggle" class="sim" aria-expanded="false" aria-controls="simBox">Simular custos</button>
 </div></div>
 <noscript>Abra este arquivo no Chrome, Edge ou Firefox com JavaScript habilitado.</noscript>
+<section id="simBox" class="scenario" hidden>
+<h2>Custo adicional por lote</h2>
+<p id="simHelp" class="sub">O cenário B mantém os preços e volumes de A. O custo extra incide uma vez por lote encerrado, além dos custos do arquivo.</p>
+<div class="actions"><label id="costLabel" for="cost">Custo por lote</label>
+<input id="cost" type="text" value="6" inputmode="decimal" maxlength="18" aria-describedby="simHelp" autocomplete="off">
+<button id="simulate" class="primary">Criar cenário B</button>
+<button id="cancelSim">Cancelar</button></div>
+</section>
 <div id="error" class="note" role="alert" hidden></div>
 <div id="warning" class="note" role="status" hidden></div>
 <div class="bar flex"><div id="info"></div><div class="filters">
@@ -108,15 +147,17 @@ footer{display:flex;justify-content:space-between;margin:0 auto 28px;flex-wrap:w
 <select id="side" aria-label="Direção"><option value="">Compra e venda</option><option value="BUY">Só compras</option><option value="SELL">Só vendas</option></select>
 <select id="month" aria-label="Mês de saída"></select></div></div>
 <div id="cards" class="cards"></div>
-<section id="comparison" class="panel" hidden><div class="flex"><h2>Comparação dos testes</h2><button class="small" id="remove">Remover B</button></div>
-<div class="scroll"><table><thead><tr><th>Teste</th><th>Período das saídas</th><th>Inicial</th><th>Operações</th><th>Acerto</th><th>Resultado</th><th>Retorno</th><th>Fator de lucro</th><th>DD máx.</th></tr></thead><tbody id="runs"></tbody></table></div></section>
-<div class="main">
-<section class="panel"><div class="flex"><h2 id="chartName">Saldo por operação</h2><div class="toggle"><button class="active" id="bal">Saldo</button><button id="drop">Drawdown</button></div></div>
+<section id="comparison" class="panel" hidden><div class="flex"><h2 id="compareTitle">Comparação dos testes</h2><button class="small" id="remove">Remover B</button></div>
+<div class="scroll"><table aria-label="Totais de A e B"><thead><tr><th>Teste</th><th>Período das saídas</th><th>Inicial</th><th>Operações</th><th>Acerto</th><th>Resultado</th><th>Custos</th><th>Retorno</th><th>Fator de lucro</th><th>DD máx.</th></tr></thead><tbody id="runs"></tbody></table></div>
+<div id="impact" role="status"></div></section>
+<div class="main" id="panels">
+<section class="panel"><div class="flex"><h2 id="chartName">Saldo por operação</h2><div class="toggle"><button class="active" id="bal" aria-pressed="true">Saldo</button><button id="drop" aria-pressed="false">Drawdown</button></div></div>
 <div id="plot"><svg id="chart" role="img" aria-label="Saldo após cada posição encerrada"></svg><div id="tip" hidden></div></div>
 <div class="sub" id="legend"></div></section>
-<section class="panel"><div class="flex"><h2>Resultado de A</h2>
-<select id="group" aria-label="Agrupar resultados"><option value="month">Por mês</option><option value="day">Dia da semana</option><option value="hour">Hora de entrada</option><option value="side">Direção</option></select></div>
-<div id="bins"></div><p id="basis" class="sub"></p></section>
+<section class="panel"><div class="flex"><h2 id="groupTitle">Resultado de A</h2>
+<select id="group" aria-label="Agrupar resultados"><option value="month">Por mês</option><option value="day">Dia da semana</option><option value="hour">Hora de entrada</option><option value="side">Direção</option><option value="symbol">Ativo</option><option value="reason">Motivo da saída</option></select></div>
+<div id="bins" tabindex="0" role="region" aria-labelledby="groupTitle"></div>
+<div class="flex groupFoot"><p id="basis" class="sub"></p><button id="summary" class="small">Resumo CSV</button></div></section>
 </div>
 <div id="checks" class="sub"></div>
 <section class="panel"><div class="flex"><div><h2>Operações de A</h2><div class="sub">Ordem de encerramento · horários do servidor</div></div>
@@ -128,7 +169,8 @@ footer{display:flex;justify-content:space-between;margin:0 auto 28px;flex-wrap:w
 <p>Uma operação abrange todas as execuções até o fechamento da posição. O resultado inclui comissão, swap e taxas das duas pontas. O spread já está nos preços de execução. A taxa de acerto inclui operações zeradas no total. O fator de lucro divide ganhos líquidos pela soma absoluta das perdas líquidas.</p>
 <p>O drawdown do gráfico mede a queda desde o maior saldo após os fechamentos, incluindo o depósito inicial. As maiores quedas monetária e percentual podem ocorrer em datas diferentes. O DD de patrimônio do MT5 inclui oscilações com posições em aberto e só é exibido para o teste completo quando informado no CSV.</p>
 <p>Os filtros recalculam a curva a partir do depósito inicial. A comparação usa a ordem dos fechamentos, não o calendário. Em relatórios HTML, u.m. indica a moeda da conta. Compare apenas testes na mesma moeda. O arquivo de operações baixado é um resumo e não pode ser reimportado como QRBT1.</p>
-<p>Nenhum arquivo é enviado pelo painel. Mantenha relatórios, resultados e parâmetros privados fora do repositório. Recarregue a página para apagar a sessão.</p></details>
+<p>Em A × B, cada coluna exibe o resultado líquido e, abaixo, a quantidade de operações e a taxa de acerto. A diferença é B menos A. Um traço indica ausência de dados ou de moeda confirmada. O cenário de custos usa as mesmas operações de A e substitui B somente ao confirmar. O gráfico usa o saldo após cada fechamento.</p>
+<p>O resumo CSV inclui somente os grupos e seus totais. Mesmo um resumo pode revelar resultados, ativos ou padrões de horário. Nenhum arquivo é enviado pelo painel. Mantenha os dados reais fora do repositório. Recarregue a página para apagar a sessão.</p></details>
 <footer><span>QuantRegime Backtest · MIT</span><span>Exemplos sintéticos servem apenas para testar o painel.</span></footer>
 </main>
 <script>
@@ -138,11 +180,17 @@ const QR = (() => {
   'use strict';
   const header = 'time;position;symbol;side;entry;volume;price;profit;commission;swap;fee;reason';
   const check = (ok, msg) => { if (!ok) throw new Error(msg); };
-  const money = x => Math.round(x * 1e8) / 1e8 || 0;
+  const money = x => {
+    const rounded = Math.round(x * 1e8) / 1e8;
+    check(Number.isFinite(rounded),'Valor fora do intervalo numérico.');
+    return rounded || 0;
+  };
+  const maxBytes=32*1024*1024;
   function num(s) {
     const clean = String(s).trim().replace(/[\s\u00a0\u202f]/g, '').replace(',', '.');
     check(/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(clean) && Number.isFinite(+clean),
       'Valor numérico ausente ou ambíguo.');
+    check(Number.isFinite(+clean*1e8),'Valor fora do intervalo numérico.');
     return +clean;
   }
   function stamp(s) {
@@ -166,20 +214,23 @@ const QR = (() => {
       'Tipo ou direção da execução incompatível.');
     check(['SL','TP','SO','EA','OTHER'].includes(reason),'Motivo de saída inválido.');
     const volume=num(v), price=num(p);
-    check(volume>0 && price>0,'Volume ou preço inválido.');
+    check(volume>0 && price>0 && money(volume)===volume && money(price)===price &&
+      Number.isSafeInteger(Math.round(volume*1e8)),
+      'Volume ou preço inválido. Use até oito casas decimais.');
     return {time:stamp(date), id,symbol:label(symbol),side,entry,volume,price,
       gross:num(g),commission:num(c),swap:num(s),fee:num(f),reason};
   }
   // One round trip = first fill to complete flat by position ID. Netting
   // reversals in a single fill are rejected rather than allocating costs by guess.
   function pair(fills) {
-    const open=new Map(), trades=[];
+    const open=new Map(), closed=new Set(), trades=[];
     let last='';
     for (const d of fills) {
       check(d.time>=last,'Execuções fora da ordem cronológica.');
       last=d.time;
       let a=open.get(d.id);
       if (!a) {
+        check(!closed.has(d.id),'Identificador de posição já encerrada. Verifique linhas duplicadas.');
         check(d.entry==='IN','Saída sem entrada. Confira o período do relatório.');
         a={start:d.time, symbol:d.symbol,side:d.side,volume:0,closed:0,
            entryValue:0,exitValue:0,gross:0,commission:0,swap:0,fee:0};
@@ -202,6 +253,7 @@ const QR = (() => {
             reason:d.reason,gross:a.gross,costs,net:money(a.gross+costs),
             commission:a.commission,swap:a.swap,fee:a.fee});
           open.delete(d.id);
+          closed.add(d.id);
         }
       }
     }
@@ -260,7 +312,12 @@ const QR = (() => {
           cols={bal,profit,swap,comm,fee};
         continue;
       }
-      if (!/^\d{4}[.-]\d\d[.-]\d\d/.test(row[0]||'')) continue;
+      if (!/^\d{4}[.-]\d\d[.-]\d\d/.test(row[0]||'')) {
+        // A malformed timestamp must not silently drop a pair of deals.
+        check(!row[4] || !['in','out','entrada','saida','新規','決済'].includes(key(row[4])),
+          'Data inválida na tabela de negócios.');
+        continue;
+      }
       check(row.length>cols.bal,'Linha incompleta na tabela de negócios.');
       const type=key(row[3]), dir=key(row[4]);
       if (['balance','saldo','入金','残高'].includes(type)) {
@@ -297,6 +354,7 @@ const QR = (() => {
   }
   function decode(input) {
     const bytes=new Uint8Array(input);
+    check(bytes.length<=maxBytes,'Limite de 32 MiB. Reduza o período do teste.');
     const encoding=bytes[0]===0xfe && bytes[1]===0xff ? 'utf-16be' :
       (bytes[0]===0xff && bytes[1]===0xfe || bytes[1]===0) ? 'utf-16le' : 'utf-8';
     return new TextDecoder(encoding,{fatal:true}).decode(bytes);
@@ -326,21 +384,67 @@ const QR = (() => {
     return rows.filter(t=>(!side || t.side===side) && (!month || t.end.slice(0,7)===month)
       && (!symbol || t.symbol===symbol));
   }
+  const modes=Object.freeze(['month','day','hour','side','symbol','reason']);
   function groups(rows,mode) {
+    check(modes.includes(mode),'Agrupamento desconhecido.');
     const bins=new Map();
     for(const t of rows){
       const k=mode==='month'? t.end.slice(0,7) : mode==='hour'?t.start.slice(11,13)+'h' :
-        mode==='day'?String(new Date(t.start.slice(0,10)+'T00:00:00Z').getUTCDay()) : t.side;
+        mode==='day'?String(new Date(t.start.slice(0,10)+'T00:00:00Z').getUTCDay()) : t[mode];
       if(!bins.has(k)) bins.set(k,[]);
       bins.get(k).push(t);
     }
     return Array.from(bins.keys()).sort().map(k=>({key:k,...stats(bins.get(k),0)}));
   }
+  // Simulate one extra round-trip fee per lot, after pairing all partial fills.
+  // Keep the original tester reference and equity DD on A only.
+  function costScenario(source,amount) {
+    const raw=String(amount).trim();
+    check(/^\d+(?:[.,]\d{1,8})?$/.test(raw) && num(raw)>0 && num(raw)<=1e8,
+      'Informe um custo positivo de até 100.000.000, com até oito casas decimais.');
+    const perLot=num(raw);
+    const trades=source.trades.map(t=>{
+      const extra=money(t.volume*perLot);
+      return {...t,fee:money(t.fee-extra),costs:money(t.costs-extra),net:money(t.net-extra)};
+    });
+    const net=money(trades.reduce((sum,t)=>sum+t.net,0));
+    return {format:'scenario',perLot,ccy:source.ccy,start:source.start,period:source.period,
+      net,dd:null,diff:null,trades};
+  }
+  function comparable(a,b) {
+    if(!b || b.format==='scenario') return true;
+    if(a.ccy==='u.m.' || b.ccy==='u.m.') return false;
+    check(a.ccy===b.ccy,'Moedas diferentes. Compare testes na mesma moeda.');
+    return true;
+  }
+  // Match by key. An absent bucket is not a zero-P&L observation.
+  function compareGroups(a,b,mode,allowDelta) {
+    const buckets=rows=>new Map(groups(rows,mode).map(g=>[g.key,g]));
+    const left=buckets(a), right=buckets(b||[]);
+    return [...new Set([...left.keys(),...right.keys()])].sort().map(key=>{
+      const A=left.get(key)||null, B=right.get(key)||null;
+      return {key,A,B,delta:allowDelta && A && B ? money(B.net-A.net) : null};
+    });
+  }
+  function exportGroups(items,mode,withB) {
+    check(modes.includes(mode),'Agrupamento desconhecido.');
+    const cols=s=>['positions','win_pct','net','costs'].map(k=>s+'_'+k);
+    const cells=g=>g ? [g.n,money(g.win),g.net,g.costs] : ['','','',''];
+    const names=[mode,...cols('a')];
+    if(withB) names.push(...cols('b'),'net_b_minus_a');
+    const lines=items.map(({key,A,B,delta})=>{
+      const row=[label(key),...cells(A)];
+      if(withB) row.push(...cells(B),delta);
+      return row.join(';');
+    });
+    return [names.join(';'),...lines].join('\r\n')+'\r\n';
+  }
   function exportTrades(rows){
     const names=['start','end','symbol','side','volume','open','close','reason','gross','commission','swap','fee','costs','net'];
     return [names.join(';'), ...rows.map(r=>names.map(k=>r[k]).join(';'))].join('\r\n')+'\r\n';
   }
-  return {parse,decode,stats,filter,groups,exportTrades,header};
+  return {parse,decode,stats,filter,groups,exportTrades,header,
+    maxBytes,costScenario,comparable,compareGroups,exportGroups,modes};
 })();
 if (typeof module!=='undefined' && module.exports) module.exports=QR;
 
@@ -608,7 +712,7 @@ END;240
   const sample=QR.parse($('synthetic').textContent);
   const colors=['#007f6b','#4669bf'];
   const perPage=12;
-  let A=sample,B=null,sets=[],page=0,metric='curve',generation=0;
+  let A=sample,B=null,sets=[],page=0,metric='curve',generation=0,breakdown=[];
   function add(parent,name,text,css=''){
     const el=document.createElement(name);
     el.textContent=text; el.className=css; parent.append(el); return el;
@@ -634,25 +738,31 @@ END;240
     $('error').hidden=true;
     render();
   }
-  async function load(which){
-    const el=$('load'+which),file=el.files[0];
+  function showScenario(show){
+    $('simBox').hidden=!show;
+    $('simToggle').setAttribute('aria-expanded',String(show));
+    $('costLabel').textContent=A.ccy+' por lote';
+    $('simulate').textContent=B?'Substituir B pelo cenário':'Criar cenário B';
+    if(show) $('cost').focus();
+  }
+  function showError(message){
+    $('error').textContent=message+' A visualização anterior foi mantida.';
+    $('error').hidden=false;
+  }
+  async function load(which,file){
     if(!file) return;
     const requestId=++generation;
-    el.value='';
     try {
-      if(file.size>32*1024*1024) throw Error('Limite de 32 MiB. Reduza o período do teste.');
+      if(file.size>QR.maxBytes) throw Error('Limite de 32 MiB. Reduza o período do teste.');
       const data=QR.parse(QR.decode(await file.arrayBuffer()));
       if(requestId!==generation) return;
-      if(which==='A') { A=data; B=null; configure(true); }
-      else {
-        if(A.ccy!==data.ccy && A.ccy!=='u.m.' && data.ccy!=='u.m.')
-          throw Error('Moedas diferentes. Compare testes na mesma moeda.');
-        B=data; configure();
-      }
+      if(which==='B') QR.comparable(A,data);
+      showScenario(false);
+      if(which==='A') { A=data; B=null; $('cost').value='6'; configure(true); }
+      else { B=data; configure(); }
     } catch(e) {
       if(requestId!==generation) return;
-      $('error').textContent='Teste '+which+' não carregado. '+e.message+' A visualização anterior foi mantida.';
-      $('error').hidden=false;
+      showError('Teste '+which+' não carregado. '+e.message);
     }
   }
   function render(){
@@ -675,16 +785,32 @@ END;240
     card('Drawdown máximo',f(a.dd),pct(a.ddPct)+' de queda máxima',a.dd?'down':'');
     card('Operações',String(a.n),'Perdas seguidas · '+a.streak);
     $('comparison').hidden=!B;
+    $('panels').classList.toggle('comparing',!!B);
+    $('compareTitle').textContent=B?.perLot?'A × cenário de custos':'Comparação dos testes';
+    $('impact').replaceChildren();
     $('runs').replaceChildren();
     for(const s of sets){
       const r=s.r;
       if(Math.abs(r.diff)>0.005) warnings.push('Teste '+s.name+' com diferença de '+signed(r.diff)+' entre o painel e o MT5 ('+f(r.net)+'). Revise custos separados e arredondamentos antes de usar os resultados.');
       if(!s.n) warnings.push('Nenhuma operação encerrada em '+s.name+' para esta seleção.');
       const tr=add($('runs'),'tr','');
-      [s.name+' · '+r.ccy,span(s.rows),f(r.start),s.n,pct(s.win),signed(s.net),pct(s.ret),f(s.pf),f(s.dd)].forEach((v,i)=>add(tr,'td',v,i===5?tone(s.net):''));
+      [s.name+(r.perLot?' simulado':'')+' · '+r.ccy,span(s.rows),f(r.start),s.n,pct(s.win),signed(s.net),signed(s.costs),pct(s.ret),f(s.pf),f(s.dd)].forEach((v,i)=>add(tr,'td',v,i===5?tone(s.net):''));
     }
-    if(B && (A.ccy==='u.m.'||B.ccy==='u.m.')) warnings.push('HTML sem moeda identificada. Confira se os dois depósitos usam a mesma moeda.');
-    if(B && A===sample) warnings.push('O teste A ainda é o exemplo sintético. Abra um arquivo em A para substituir a demonstração.');
+    if(B && !QR.comparable(A,B)) warnings.push('HTML sem moeda identificada. Diferenças monetárias indisponíveis. Confira se as moedas coincidem.');
+    if(B && !B.perLot){
+      const demo=r=>r===sample || r.trades.some(t=>t.symbol==='DEMO');
+      if(demo(A) || demo(B)) warnings.push('Exemplo sintético em '+[demo(A)?'A':'',demo(B)?'B':''].filter(Boolean).join(' e ')+'.');
+      if(A.start!==B.start) warnings.push('Depósitos iniciais diferentes. Compare também o retorno percentual.');
+      if(A.period && B.period && A.period!==B.period) warnings.push('Tempos gráficos diferentes em A e B.');
+    }
+    if(B) {
+      const b=sets[1],impact=$('impact');
+      if(B.perLot) add(impact,'span','Simulação de '+exact.format(B.perLot)+' '+A.ccy+' extras por lote fechado em A. ');
+      if(a.n && b.n && QR.comparable(A,B)){
+        add(impact,'span','Diferença líquida (B − A)');
+        add(impact,'strong',signed(b.net-a.net)+' '+A.ccy,tone(b.net-a.net));
+      }
+    }
     $('warning').textContent=warnings.join(' '); $('warning').hidden=!warnings.length;
     $('checks').textContent='A · Saldo inicial '+f(A.start)+'  /  final '+f(A.start+a.net)+'  ·  Comissão, swap e taxas '+signed(a.costs)+'  ·  Zeradas '+a.flat+
       (filters.some(Boolean)?'  ·  Curva recalculada com os filtros.':
@@ -692,17 +818,51 @@ END;240
       (Math.abs(A.diff)<=.005?'  ·  Total conferido com o arquivo.':''));
     chart(); groups(); table();
   }
+  function caption(mode,key){
+    if(mode==='month') return month(key);
+    if(mode==='day') return ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][+key];
+    if(mode==='side') return sides[key];
+    return mode==='reason' && key==='OTHER' ? 'Outro' : key;
+  }
+  function compareTable(bins,mode){
+    const table=add(bins,'table','');
+    table.setAttribute('aria-label','Resultado líquido, operações e acerto por grupo');
+    const top=add(add(table,'thead',''),'tr','');
+    for(const name of ['Grupo','A','B','B − A']) add(top,'th',name);
+    const body=add(table,'tbody','');
+    for(const item of breakdown){
+      const row=add(body,'tr','');
+      add(row,'td',caption(mode,item.key));
+      for(const g of [item.A,item.B]){
+        const cell=add(row,'td',g?'':'—');
+        if(g){
+          add(cell,'b',signed(g.net),tone(g.net));
+          add(cell,'small',g.n+' · '+pct(g.win));
+        }
+      }
+      add(row,'td',item.delta===null?'—':signed(item.delta),tone(item.delta));
+    }
+  }
   function groups(){
-    const mode=$('group').value, list=QR.groups(sets[0].rows,mode),bins=$('bins');
+    const mode=$('group').value,bins=$('bins');
+    breakdown=QR.compareGroups(sets[0].rows,sets[1]?.rows,mode,QR.comparable(A,B));
     bins.replaceChildren();
+    bins.classList.toggle('compareBins',!!B);
+    $('groupTitle').textContent=B?'Resultado A × B':'Resultado de A';
+    $('basis').textContent=({month:'Mês de encerramento',side:'Direção da posição',symbol:'Ativo negociado',
+      reason:'Última saída',day:'Dia da entrada',hour:'Hora da entrada'})[mode]+
+      (B?' · Líquido, operações e acerto':'');
+    $('summary').disabled=!breakdown.length;
+    if(!breakdown.length){ add(bins,'p','Sem operações nesta seleção.','sub'); return; }
+    if(B){ compareTable(bins,mode); return; }
+    const list=breakdown.map(item=>item.A);
     const top=add(bins,'div','','bin');
     for(const s of ['Grupo','Operações','Líquido','Acerto']) add(top,'span',s);
     top.firstChild.style.textAlign='left';top.children[1].style.textAlign='left';
     const max=list.reduce((m,g)=>Math.max(m,Math.abs(g.net)),1);
     for(const g of list){
-      const k=g.key,caption=mode==='month'?month(k):mode==='day'?['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][+k]:mode==='side'?sides[k]:k;
       const row=add(bins,'div','','bin');
-      add(row,'div',caption);
+      add(row,'div',caption(mode,g.key));
       const box=add(row,'div','');box.style.cssText='display:grid;grid-template-columns:30px 1fr;align-items:center;gap:4px';
       add(box,'small',String(g.n));
       const bar=add(add(box,'i',''),'em','');
@@ -711,13 +871,12 @@ END;240
       bar.style.background=g.net<0?'#dc7767':colors[0];
       add(row,'b',signed(g.net),tone(g.net));add(row,'span',Math.round(g.win)+'%');
     }
-    $('basis').textContent=mode==='month'?'Mês de encerramento':mode==='side'?'Direção da posição':'Abertura no horário do servidor';
-    $('basis').style.marginTop='14px';
   }
   function chart(){
     const svg=$('chart'),width=svg.clientWidth,height=svg.clientHeight;
     if(!width || !sets.length) return;
     const drawdown=metric==='drops';
+    $('legend').classList.toggle('falling',drawdown);
     $('chartName').textContent=drawdown?'Queda desde o pico':'Saldo por operação';
     svg.setAttribute('aria-label',$('chartName').textContent);
     svg.replaceChildren();$('legend').replaceChildren(); $('tip').hidden=true;
@@ -730,7 +889,7 @@ END;240
     for(const s of sets){
       for(const n of s[metric]) { lo=Math.min(lo,n); hi=Math.max(hi,n); }
       cap=Math.max(cap,s.n);
-      add($('legend'),'span',s.name+' · '+s.n+' operações · '+s.r.ccy);
+      add($('legend'),'span',s.name+(s.r.perLot?' simulado':'')+' · '+s.n+' operações · '+s.r.ccy);
     }
     const pad=Math.max((hi-lo)*.08,.01);
     hi+=pad;lo-=pad;
@@ -785,22 +944,57 @@ END;240
   }
   $('prev').onclick=()=>{page--;table();};
   $('next').onclick=()=>{page++;table();};
-  $('download').onclick=()=>{
-    const url=URL.createObjectURL(new Blob(['\uFEFF',QR.exportTrades(sets[0].rows)],{type:'text/csv;charset=utf-8'}));
-    const link=document.createElement('a');link.href=url;link.download='QR_operacoes_A.csv';link.click();
+  function saveCSV(text,filename){
+    const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download=filename;link.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
-  };
+  }
+  $('download').onclick=()=>saveCSV(QR.exportTrades(sets[0].rows),'QR_operacoes_A.csv');
+  $('summary').onclick=()=>saveCSV(QR.exportGroups(breakdown,$('group').value,!!B),
+    'QR_resumo_'+(B?.perLot?'AB_simulado':B?'AB':'A')+'_'+$('group').value+'.csv');
   $('group').onchange=groups;
   for(const k of ['month','symbol','side']) $(k).onchange=render;
   for(const id of ['bal','drop']) $(id).onclick=()=>{
     metric=id==='bal'?'curve':'drops';
-    for(const key of ['bal','drop']) $(key).classList.toggle('active',id===key);
+    for(const key of ['bal','drop']){
+      $(key).classList.toggle('active',id===key);
+      $(key).setAttribute('aria-pressed',String(id===key));
+    }
     chart();
   };
-  for(const name of ['A','B']) $('load'+name).onchange=()=>load(name);
-  $('reset').onclick=()=>{generation++;A=sample;B=null;$('group').value='month';$('bal').click();configure(true);};
-  $('remove').onclick=()=>{generation++;B=null;configure();};
+  document.ondragover=document.ondrop=e=>e.preventDefault();
+  for(const name of ['A','B']){
+    const input=$('load'+name),zone=$('zone'+name);
+    input.onchange=()=>{
+      const file=input.files[0];
+      input.value='';
+      return load(name,file);
+    };
+    zone.ondragover=e=>{e.preventDefault();zone.classList.toggle('drag',true);};
+    zone.ondragleave=()=>zone.classList.toggle('drag',false);
+    zone.ondrop=e=>{
+      e.preventDefault();
+      zone.ondragleave();
+      if(e.dataTransfer.files.length!==1) return showError('Solte apenas um relatório por vez.');
+      return load(name,e.dataTransfer.files[0]);
+    };
+  }
+  $('simToggle').onclick=()=>showScenario($('simBox').hidden);
+  $('cancelSim').onclick=()=>{showScenario(false);$('simToggle').focus();};
+  $('cost').onkeydown=e=>{
+    if(e.key==='Enter') $('simulate').click();
+    if(e.key==='Escape') $('cancelSim').click();
+  };
+  $('simulate').onclick=()=>{
+    let result;
+    try { result=QR.costScenario(A,$('cost').value); }
+    catch(e){ showError(e.message); return; }
+    generation++;B=result;showScenario(false);configure();$('simToggle').focus();
+  };
+  $('reset').onclick=()=>{generation++;A=sample;B=null;showScenario(false);$('cost').value='6';$('group').value='month';$('bal').click();configure(true);};
+  $('remove').onclick=()=>{generation++;B=null;showScenario(false);configure();};
   new ResizeObserver(chart).observe($('plot'));
+  showScenario(false);
   configure(true);
 })();
 

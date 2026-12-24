@@ -1,0 +1,41 @@
+name: Bug report / Relatar erro
+description: Reproduce a problem with synthetic data. Use apenas dados fictícios.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This issue is public. Keep real trading history, screenshots with account
+        information, private strategies and presets off GitHub. Use examples/demo.csv.
+        Esta página é pública. Use dados inventados e mantenha os arquivos reais em privado.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component / Componente
+      options:
+        - Offline viewer
+        - CLI
+        - Tester example
+        - CSV exporter
+        - Documentation
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Version and environment / Versão e ambiente
+      description: Include the relevant browser, Node or MT5 build and report language.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps / Passos
+      description: Reproduce with the built-in demo or a small invented example.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results / Resultado esperado e observado
+    validations:
+      required: true

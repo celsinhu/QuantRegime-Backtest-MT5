@@ -30,3 +30,34 @@ END;2
 The optional importer reads text from a complete MT5 Deals table with the usual column order through Price, followed by Order, Commission, optional Fee, Swap, Profit, Balance and optional Comment. It expects an initial balance row, standard English, Portuguese or Japanese headings, timestamps with seconds and IN or OUT entries. It recognizes UTF-8 and BOM-marked UTF-16. Currency is unspecified (u.m.). Only one open position per symbol can be matched safely without a position ID. Partial exits are supported. Overlap, scale-ins, netting reversals, additional cash movements and open positions are rejected. Account statements, XML optimization reports, localized numeric grouping with both a comma and a dot, and arbitrary custom templates are outside this format.
 
 The native CSV is preferred. See the official [deal properties](https://www.mql5.com/en/docs/constants/tradingconstants/dealproperties), [tester statistics](https://www.mql5.com/en/docs/constants/environment_state/statistics) and [file sandbox](https://www.mql5.com/en/docs/files/fileopen).
+
+## Command line
+
+`node tools/audit.js A [B | --cost AMOUNT] [--group MODE] [--csv]`
+
+Use a local file up to 32 MiB for each report. The parser detects QRBT1 or HTML by content. The CLI only reads its inputs. Redirect output to a private path outside the checkout. Use `--` before paths starting with a dash.
+
+| Option | Meaning |
+| --- | --- |
+| Second file B | Compare A with a second report. Different known currencies fail. HTML has unknown currency, so comparisons involving an independent HTML file omit monetary differences. |
+| `--cost 6` | Create a simulated B from A. Cannot be combined with a second file. Positive decimal up to 100,000,000 with up to eight fractional places. Comma or point accepted. |
+| `--group month` | Exit month, YYYY-MM |
+| `--group day` or `--group hour` | Entry weekday (Sunday 0 to Saturday 6) or server hour (00h to 23h) |
+| `--group side`, `symbol` or `reason` | Original side, exact symbol or final exit reason |
+| `--csv` | Requires a grouping. Returns only group keys, counts, win rates in percent, net, costs and, with B, net differences. Semicolons and decimal points. |
+
+The default JSON omits file names, execution details and identifiers. It includes account currency if known, initial deposit, counts, win rate, profit factor, net, costs, mean, return, loss streak, balance drawdown, optional MT5 equity drawdown and reconciliation difference. Percentage fields use 0–100 units for a fraction from 0 to 1. Undefined statistics are null. Profit factor without losses and with winners is the string `"Infinity"`. Missing buckets are null in JSON and empty in CSV. A scenario has no independent reference or equity drawdown.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Parsed and reconciled within tolerance. This does not establish comparable conditions. |
+| 1 | Invalid options, unreadable input or incompatible data. No report on stdout. |
+| 2 | At least one file differs from its reference net by more than 0.005. Review the output and warning on stderr. |
+
+The browser summary adds a UTF-8 BOM for spreadsheets. Both forms of summary may reveal financial results, traded instruments or timing patterns. They are not anonymized reports.
+
+## Additional costs
+
+For each fully closed position, subtract `round8(total entered lots × extra round-trip fee per lot)` once from net P&L and add the corresponding negative adjustment to fees. Existing commissions, swaps and fees remain included. This holds all executions fixed. The calculation does not rerun the EA or change margin, spreads, fill prices or sizing. For an independent B, differences equal B minus A on the union of group keys, with both sides required. Comparisons are descriptive and do not imply a common calendar or matching trade IDs.
+
+The reader rejects prices and lot sizes that cannot be represented at eight decimal places. Each QRBT1 position ID can close only once. Repeated IDs after final close indicate duplicate rows or concatenated runs.

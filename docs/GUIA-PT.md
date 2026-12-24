@@ -1,11 +1,26 @@
 # QuantRegime Backtest MT5 · Guia rápido
 
+## Experimente sem usar uma conta
+
+Abra **QuantRegime.html** após extrair o ZIP. No exemplo, clique em **Simular custos**, deixe o valor em **6** e escolha **Criar cenário B**. São 120 operações fictícias de 0,1 lote. Ao cobrar mais US$ 6 por lote fechado, o custo adicional é de US$ 72. O resultado líquido passa de US$ 1.344,40 para US$ 1.272,40. O drawdown máximo de saldo passa de US$ 759,90 para US$ 772,50.
+
+Escolha **Dia da semana**. Cada dia útil tem 24 operações e uma diferença de −US$ 14,40. Em **Só vendas**, a diferença total passa para −US$ 33,00 em 55 operações. Clique em **Restaurar exemplo** para limpar os filtros e o cenário.
+
+O custo incide uma vez sobre o volume total da posição, inclusive quando ela fecha em partes. Use o custo adicional de ida e volta, além do já registrado no relatório. A simulação conserva preços, lotes e horários. Ela não reproduz mudanças de spread, liquidez ou novas decisões do robô.
+
 ## Já tenho um relatório do testador
 
 1. Extraia o ZIP. Abra **QuantRegime.html** no navegador. Os números iniciais vêm de 120 posições fictícias. Não representam um backtest do robô.
 2. No MT5, faça um teste único e salve o relatório detalhado em HTML pelo menu de contexto do resultado. Guarde o arquivo numa pasta privada. Use o arquivo HTML diretamente, sem abri-lo no navegador e sem alterar o código do seu robô.
-3. Clique em **Abrir teste A** no painel. Para comparar outra configuração, use **Comparar com B**. Os gráficos seguem o número de posições encerradas. Para comparar resultados, confira ativo, período, moeda, depósito, custos e modelo de ticks.
-4. O painel filtra as duas séries por ativo, direção e mês de fechamento. **Resultado de A** separa o desempenho por mês da saída, horário da entrada, dia da semana da entrada ou direção. O CSV de operações contém todas as linhas filtradas de A, mesmo quando a tabela ocupa várias páginas.
+3. Clique em **Abrir teste A** ou arraste o arquivo para o botão. Para comparar outra configuração, use **Comparar com B**. Os gráficos seguem o número de posições encerradas. Para comparar resultados, confira ativo, período, moeda, depósito, custos e modelo de ticks.
+4. O painel filtra as duas séries por ativo, direção e mês de fechamento. Use o seletor de agrupamento para detalhar por mês de saída, hora ou dia da entrada, direção, ativo ou motivo da saída. O CSV de operações contém todas as linhas filtradas de A, mesmo quando a tabela ocupa várias páginas.
+
+### Como interpretar A × B
+
+- Cada grupo mostra o líquido de cada teste e, abaixo, o total de posições e a taxa de acerto. A diferença corresponde a B menos A. Um traço indica um grupo ausente ou uma moeda desconhecida. O zero indica um valor calculado.
+- **Resumo CSV** exporta os grupos filtrados. Para os dias da semana, 0 é domingo, 1 é segunda-feira e 6 é sábado. Os horários seguem o servidor.
+- Ao importar dois relatórios, moedas conhecidas e diferentes bloqueiam a comparação. HTML sem moeda confirmada permite ver os dados lado a lado, com a diferença monetária omitida. O cenário derivado de A sempre mantém a unidade original.
+- Ao confirmar **Substituir B pelo cenário**, a simulação ocupa o lugar do teste B em memória. O arquivo no computador continua intacto. Para voltar à comparação anterior, abra o arquivo B novamente.
 
 Se o HTML não identifica posições e houver entradas simultâneas no mesmo ativo, a importação para com um aviso. Evite deduzir correspondências pelo número da ordem. Use o CSV QRBT1 quando dispuser da integração do exportador.
 

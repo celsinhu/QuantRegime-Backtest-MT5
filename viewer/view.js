@@ -16,7 +16,7 @@
   const sample=QR.parse($('synthetic').textContent);
   const colors=['#007f6b','#4669bf'];
   const perPage=12;
-  let A=sample,B=null,sets=[],page=0,metric='curve',generation=0;
+  let A=sample,B=null,sets=[],page=0,metric='curve',generation=0,breakdown=[];
   function add(parent,name,text,css=''){
     const el=document.createElement(name);
     el.textContent=text; el.className=css; parent.append(el); return el;
@@ -42,25 +42,31 @@
     $('error').hidden=true;
     render();
   }
-  async function load(which){
-    const el=$('load'+which),file=el.files[0];
+  function showScenario(show){
+    $('simBox').hidden=!show;
+    $('simToggle').setAttribute('aria-expanded',String(show));
+    $('costLabel').textContent=A.ccy+' por lote';
+    $('simulate').textContent=B?'Substituir B pelo cenário':'Criar cenário B';
+    if(show) $('cost').focus();
+  }
+  function showError(message){
+    $('error').textContent=message+' A visualização anterior foi mantida.';
+    $('error').hidden=false;
+  }
+  async function load(which,file){
     if(!file) return;
     const requestId=++generation;
-    el.value='';
     try {
-      if(file.size>32*1024*1024) throw Error('Limite de 32 MiB. Reduza o período do teste.');
+      if(file.size>QR.maxBytes) throw Error('Limite de 32 MiB. Reduza o período do teste.');
       const data=QR.parse(QR.decode(await file.arrayBuffer()));
       if(requestId!==generation) return;
-      if(which==='A') { A=data; B=null; configure(true); }
-      else {
-        if(A.ccy!==data.ccy && A.ccy!=='u.m.' && data.ccy!=='u.m.')
-          throw Error('Moedas diferentes. Compare testes na mesma moeda.');
-        B=data; configure();
-      }
+      if(which==='B') QR.comparable(A,data);
+      showScenario(false);
+      if(which==='A') { A=data; B=null; $('cost').value='6'; configure(true); }
+      else { B=data; configure(); }
     } catch(e) {
       if(requestId!==generation) return;
-      $('error').textContent='Teste '+which+' não carregado. '+e.message+' A visualização anterior foi mantida.';
-      $('error').hidden=false;
+      showError('Teste '+which+' não carregado. '+e.message);
     }
   }
   function render(){
@@ -83,16 +89,32 @@
     card('Drawdown máximo',f(a.dd),pct(a.ddPct)+' de queda máxima',a.dd?'down':'');
     card('Operações',String(a.n),'Perdas seguidas · '+a.streak);
     $('comparison').hidden=!B;
+    $('panels').classList.toggle('comparing',!!B);
+    $('compareTitle').textContent=B?.perLot?'A × cenário de custos':'Comparação dos testes';
+    $('impact').replaceChildren();
     $('runs').replaceChildren();
     for(const s of sets){
       const r=s.r;
       if(Math.abs(r.diff)>0.005) warnings.push('Teste '+s.name+' com diferença de '+signed(r.diff)+' entre o painel e o MT5 ('+f(r.net)+'). Revise custos separados e arredondamentos antes de usar os resultados.');
       if(!s.n) warnings.push('Nenhuma operação encerrada em '+s.name+' para esta seleção.');
       const tr=add($('runs'),'tr','');
-      [s.name+' · '+r.ccy,span(s.rows),f(r.start),s.n,pct(s.win),signed(s.net),pct(s.ret),f(s.pf),f(s.dd)].forEach((v,i)=>add(tr,'td',v,i===5?tone(s.net):''));
+      [s.name+(r.perLot?' simulado':'')+' · '+r.ccy,span(s.rows),f(r.start),s.n,pct(s.win),signed(s.net),signed(s.costs),pct(s.ret),f(s.pf),f(s.dd)].forEach((v,i)=>add(tr,'td',v,i===5?tone(s.net):''));
     }
-    if(B && (A.ccy==='u.m.'||B.ccy==='u.m.')) warnings.push('HTML sem moeda identificada. Confira se os dois depósitos usam a mesma moeda.');
-    if(B && A===sample) warnings.push('O teste A ainda é o exemplo sintético. Abra um arquivo em A para substituir a demonstração.');
+    if(B && !QR.comparable(A,B)) warnings.push('HTML sem moeda identificada. Diferenças monetárias indisponíveis. Confira se as moedas coincidem.');
+    if(B && !B.perLot){
+      const demo=r=>r===sample || r.trades.some(t=>t.symbol==='DEMO');
+      if(demo(A) || demo(B)) warnings.push('Exemplo sintético em '+[demo(A)?'A':'',demo(B)?'B':''].filter(Boolean).join(' e ')+'.');
+      if(A.start!==B.start) warnings.push('Depósitos iniciais diferentes. Compare também o retorno percentual.');
+      if(A.period && B.period && A.period!==B.period) warnings.push('Tempos gráficos diferentes em A e B.');
+    }
+    if(B) {
+      const b=sets[1],impact=$('impact');
+      if(B.perLot) add(impact,'span','Simulação de '+exact.format(B.perLot)+' '+A.ccy+' extras por lote fechado em A. ');
+      if(a.n && b.n && QR.comparable(A,B)){
+        add(impact,'span','Diferença líquida (B − A)');
+        add(impact,'strong',signed(b.net-a.net)+' '+A.ccy,tone(b.net-a.net));
+      }
+    }
     $('warning').textContent=warnings.join(' '); $('warning').hidden=!warnings.length;
     $('checks').textContent='A · Saldo inicial '+f(A.start)+'  /  final '+f(A.start+a.net)+'  ·  Comissão, swap e taxas '+signed(a.costs)+'  ·  Zeradas '+a.flat+
       (filters.some(Boolean)?'  ·  Curva recalculada com os filtros.':
@@ -100,17 +122,51 @@
       (Math.abs(A.diff)<=.005?'  ·  Total conferido com o arquivo.':''));
     chart(); groups(); table();
   }
+  function caption(mode,key){
+    if(mode==='month') return month(key);
+    if(mode==='day') return ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][+key];
+    if(mode==='side') return sides[key];
+    return mode==='reason' && key==='OTHER' ? 'Outro' : key;
+  }
+  function compareTable(bins,mode){
+    const table=add(bins,'table','');
+    table.setAttribute('aria-label','Resultado líquido, operações e acerto por grupo');
+    const top=add(add(table,'thead',''),'tr','');
+    for(const name of ['Grupo','A','B','B − A']) add(top,'th',name);
+    const body=add(table,'tbody','');
+    for(const item of breakdown){
+      const row=add(body,'tr','');
+      add(row,'td',caption(mode,item.key));
+      for(const g of [item.A,item.B]){
+        const cell=add(row,'td',g?'':'—');
+        if(g){
+          add(cell,'b',signed(g.net),tone(g.net));
+          add(cell,'small',g.n+' · '+pct(g.win));
+        }
+      }
+      add(row,'td',item.delta===null?'—':signed(item.delta),tone(item.delta));
+    }
+  }
   function groups(){
-    const mode=$('group').value, list=QR.groups(sets[0].rows,mode),bins=$('bins');
+    const mode=$('group').value,bins=$('bins');
+    breakdown=QR.compareGroups(sets[0].rows,sets[1]?.rows,mode,QR.comparable(A,B));
     bins.replaceChildren();
+    bins.classList.toggle('compareBins',!!B);
+    $('groupTitle').textContent=B?'Resultado A × B':'Resultado de A';
+    $('basis').textContent=({month:'Mês de encerramento',side:'Direção da posição',symbol:'Ativo negociado',
+      reason:'Última saída',day:'Dia da entrada',hour:'Hora da entrada'})[mode]+
+      (B?' · Líquido, operações e acerto':'');
+    $('summary').disabled=!breakdown.length;
+    if(!breakdown.length){ add(bins,'p','Sem operações nesta seleção.','sub'); return; }
+    if(B){ compareTable(bins,mode); return; }
+    const list=breakdown.map(item=>item.A);
     const top=add(bins,'div','','bin');
     for(const s of ['Grupo','Operações','Líquido','Acerto']) add(top,'span',s);
     top.firstChild.style.textAlign='left';top.children[1].style.textAlign='left';
     const max=list.reduce((m,g)=>Math.max(m,Math.abs(g.net)),1);
     for(const g of list){
-      const k=g.key,caption=mode==='month'?month(k):mode==='day'?['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][+k]:mode==='side'?sides[k]:k;
       const row=add(bins,'div','','bin');
-      add(row,'div',caption);
+      add(row,'div',caption(mode,g.key));
       const box=add(row,'div','');box.style.cssText='display:grid;grid-template-columns:30px 1fr;align-items:center;gap:4px';
       add(box,'small',String(g.n));
       const bar=add(add(box,'i',''),'em','');
@@ -119,13 +175,12 @@
       bar.style.background=g.net<0?'#dc7767':colors[0];
       add(row,'b',signed(g.net),tone(g.net));add(row,'span',Math.round(g.win)+'%');
     }
-    $('basis').textContent=mode==='month'?'Mês de encerramento':mode==='side'?'Direção da posição':'Abertura no horário do servidor';
-    $('basis').style.marginTop='14px';
   }
   function chart(){
     const svg=$('chart'),width=svg.clientWidth,height=svg.clientHeight;
     if(!width || !sets.length) return;
     const drawdown=metric==='drops';
+    $('legend').classList.toggle('falling',drawdown);
     $('chartName').textContent=drawdown?'Queda desde o pico':'Saldo por operação';
     svg.setAttribute('aria-label',$('chartName').textContent);
     svg.replaceChildren();$('legend').replaceChildren(); $('tip').hidden=true;
@@ -138,7 +193,7 @@
     for(const s of sets){
       for(const n of s[metric]) { lo=Math.min(lo,n); hi=Math.max(hi,n); }
       cap=Math.max(cap,s.n);
-      add($('legend'),'span',s.name+' · '+s.n+' operações · '+s.r.ccy);
+      add($('legend'),'span',s.name+(s.r.perLot?' simulado':'')+' · '+s.n+' operações · '+s.r.ccy);
     }
     const pad=Math.max((hi-lo)*.08,.01);
     hi+=pad;lo-=pad;
@@ -193,21 +248,56 @@
   }
   $('prev').onclick=()=>{page--;table();};
   $('next').onclick=()=>{page++;table();};
-  $('download').onclick=()=>{
-    const url=URL.createObjectURL(new Blob(['\uFEFF',QR.exportTrades(sets[0].rows)],{type:'text/csv;charset=utf-8'}));
-    const link=document.createElement('a');link.href=url;link.download='QR_operacoes_A.csv';link.click();
+  function saveCSV(text,filename){
+    const url=URL.createObjectURL(new Blob(['\uFEFF',text],{type:'text/csv;charset=utf-8'}));
+    const link=document.createElement('a');link.href=url;link.download=filename;link.click();
     setTimeout(()=>URL.revokeObjectURL(url),2000);
-  };
+  }
+  $('download').onclick=()=>saveCSV(QR.exportTrades(sets[0].rows),'QR_operacoes_A.csv');
+  $('summary').onclick=()=>saveCSV(QR.exportGroups(breakdown,$('group').value,!!B),
+    'QR_resumo_'+(B?.perLot?'AB_simulado':B?'AB':'A')+'_'+$('group').value+'.csv');
   $('group').onchange=groups;
   for(const k of ['month','symbol','side']) $(k).onchange=render;
   for(const id of ['bal','drop']) $(id).onclick=()=>{
     metric=id==='bal'?'curve':'drops';
-    for(const key of ['bal','drop']) $(key).classList.toggle('active',id===key);
+    for(const key of ['bal','drop']){
+      $(key).classList.toggle('active',id===key);
+      $(key).setAttribute('aria-pressed',String(id===key));
+    }
     chart();
   };
-  for(const name of ['A','B']) $('load'+name).onchange=()=>load(name);
-  $('reset').onclick=()=>{generation++;A=sample;B=null;$('group').value='month';$('bal').click();configure(true);};
-  $('remove').onclick=()=>{generation++;B=null;configure();};
+  document.ondragover=document.ondrop=e=>e.preventDefault();
+  for(const name of ['A','B']){
+    const input=$('load'+name),zone=$('zone'+name);
+    input.onchange=()=>{
+      const file=input.files[0];
+      input.value='';
+      return load(name,file);
+    };
+    zone.ondragover=e=>{e.preventDefault();zone.classList.toggle('drag',true);};
+    zone.ondragleave=()=>zone.classList.toggle('drag',false);
+    zone.ondrop=e=>{
+      e.preventDefault();
+      zone.ondragleave();
+      if(e.dataTransfer.files.length!==1) return showError('Solte apenas um relatório por vez.');
+      return load(name,e.dataTransfer.files[0]);
+    };
+  }
+  $('simToggle').onclick=()=>showScenario($('simBox').hidden);
+  $('cancelSim').onclick=()=>{showScenario(false);$('simToggle').focus();};
+  $('cost').onkeydown=e=>{
+    if(e.key==='Enter') $('simulate').click();
+    if(e.key==='Escape') $('cancelSim').click();
+  };
+  $('simulate').onclick=()=>{
+    let result;
+    try { result=QR.costScenario(A,$('cost').value); }
+    catch(e){ showError(e.message); return; }
+    generation++;B=result;showScenario(false);configure();$('simToggle').focus();
+  };
+  $('reset').onclick=()=>{generation++;A=sample;B=null;showScenario(false);$('cost').value='6';$('group').value='month';$('bal').click();configure(true);};
+  $('remove').onclick=()=>{generation++;B=null;showScenario(false);configure();};
   new ResizeObserver(chart).observe($('plot'));
+  showScenario(false);
   configure(true);
 })();
